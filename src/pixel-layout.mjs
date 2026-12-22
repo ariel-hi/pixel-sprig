@@ -1,0 +1,35 @@
+// SPDX-License-Identifier: 0BSD
+import {stamps,palettes,markdown} from './pixel-divider.mjs';
+
+export function editor(){
+  return `<article class="px" id="pixel-sprig">
+    <header>
+      <p class="eyebrow">Pixel Sprig</p>
+      <h1>Pixel art divider maker</h1>
+      <p>Draw one tiny stamp. Turn it into a line for a GitHub README or a personal site.</p>
+    </header>
+    <div id="px-editor" hidden>
+      <section class="px-pad" aria-labelledby="px-draw">
+        <div class="px-title"><h2 id="px-draw">Draw your stamp</h2><button type="button" id="px-undo" title="Undo the last drawing change" disabled>Undo</button></div>
+        <div class="px-choices" role="group" aria-label="Starting shapes">${Object.keys(stamps).map(name=>`<button type="button" data-px-stamp="${name}">${name}</button>`).join('')}</div>
+        <div id="px-grid" role="grid" aria-label="Stamp, seven by seven" aria-describedby="px-help"></div>
+        <p class="px-hint" id="px-help">Tap a square to flip it. On a keyboard, move with the arrow keys and press Space.</p>
+      </section>
+      <section class="px-result" aria-labelledby="px-line">
+        <div class="px-title"><h2 id="px-line">Your divider</h2><label><input type="checkbox" id="px-repeat" checked> Repeat</label></div>
+        <div class="px-proof"><img alt="Divider on white" width="1128" height="88"><img alt="Divider on dark gray" width="1128" height="88"></div>
+        <fieldset><legend>Color pair</legend>
+          <div class="px-choices">${Object.entries(palettes).map(([name,[first,second]])=>`<label><input type="radio" name="px-ink" value="${name}" ${name==='Iris'?'checked':''}><span style="--p:${first};--q:${second}">${name}</span></label>`).join('')}</div>
+        </fieldset>
+        <div class="px-files">
+          <a id="px-file" download="pixel-divider.svg">Download SVG</a>
+          <button type="button" class="copy" id="px-copy" data-pixel-copy>Copy Markdown</button>
+        </div>
+        <p id="px-output"></p>
+        <p class="px-instructions">Save <strong>pixel-divider.svg</strong> next to <strong>README.md</strong>. Paste this line between two paragraphs, with a blank line on each side.</p>
+        <code id="px-markdown">${markdown}</code>
+      </section>
+    </div>
+    <noscript><p>Enable JavaScript to draw on the grid and save your SVG.</p></noscript>
+  </article>`;
+}

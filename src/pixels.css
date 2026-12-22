@@ -1,0 +1,72 @@
+/* SPDX-License-Identifier: 0BSD */
+.px,.px-learn {max-width:1000px;margin:0 auto}
+.px header .eyebrow {margin:0 0 3px}
+.px h1,.px h2,.px legend,.px button,.px label,.px-files a,.px-learn h2 {font-family:var(--display);letter-spacing:normal}
+.px h1 {font-size:clamp(2.05rem,5vw,3.5rem);line-height:1.04;margin:0 0 8px}
+.px header>p:last-child {margin:0 0 18px}
+/* Keep the instructions below the fold while the drawing controls load. */
+@media (scripting:enabled) {
+  .px:has(#px-editor[hidden])::after {content:"Loading the grid…";display:block;min-height:560px;color:var(--muted)}
+}
+#px-editor {display:grid;grid-template-columns:4fr 5fr;gap:22px;align-items:start}
+.px-pad,.px-result {min-width:0;background:white;border:3px solid var(--ink);border-radius:20px;padding:clamp(14px,2.3vw,24px);box-shadow:5px 5px var(--ink)}
+.px-pad {background:var(--pink)}
+.px-title,.px-files {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.px h2,.px-learn h2 {font-size:clamp(1.3rem,2.6vw,1.7rem);line-height:1.15;margin:0}
+.px button,.px label,.px-files a {cursor:pointer;font-size:1rem;color:var(--ink);font-weight:560;line-height:1.15;touch-action:manipulation}
+.px button,.px-files a,.px-choices span {border:2px solid var(--ink);border-radius:12px;background:white;padding:7px 10px;min-height:44px}
+.px button:disabled {background:transparent;color:var(--muted);border-color:var(--control);cursor:default}
+.px button:focus-visible,.px a:focus-visible,.px-choices input:focus-visible+span {outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 3px white;z-index:2}
+.px-choices {display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.px-choices button,.px-choices span {padding:5px 1px;font-size:clamp(.9rem,1.75vw,1rem)}
+.px-choices button:hover,#px-undo:enabled:hover {background:var(--lime)}
+#px-grid {display:grid;gap:2px;max-width:304px;margin:16px auto 0;border:3px solid var(--ink);background:var(--ink);padding:3px;border-radius:12px}
+#px-grid [role=row] {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+#px-grid button {position:relative;width:100%;display:block;min-width:0;min-height:0;aspect-ratio:1;padding:0;border:0;border-radius:3px}
+#px-grid button[aria-pressed=true] {background:var(--px-fill)}
+#px-grid button:focus-visible {outline:3px solid white;outline-offset:-5px;box-shadow:inset 0 0 0 7px var(--ink)}
+@media (hover:hover){#px-grid button:hover {box-shadow:inset 0 0 0 4px var(--ink)}}
+.px-hint,#px-output {color:var(--muted);font-size:.9rem;line-height:1.4;margin:12px 0 0}
+.px-title label {display:flex;align-items:center;gap:7px;min-height:40px}
+.px-title input {width:20px;height:20px;margin:0;accent-color:var(--violet)}
+.px-proof {border-radius:14px;border:2px solid var(--ink);overflow:hidden;margin-top:14px}
+.px-proof img {display:block;width:100%;height:auto;padding:clamp(15px,2vw,23px) 8px;background:white}
+.px-proof img+img {background:#111722}
+.px fieldset {padding:0;min-width:0;border:none;margin:16px 0 20px}
+.px legend {padding:0;font-size:1.1rem;font-weight:600}
+.px fieldset .px-choices {margin-top:6px}
+.px-choices label {position:relative}
+.px-choices input {position:absolute;opacity:0;width:1px;height:1px}
+.px-choices span {display:block;text-align:center;border-color:var(--control);padding:9px 0 6px}
+.px-choices span::before {content:"";display:block;border-radius:4px;margin:0 auto 5px;width:65%;height:12px;background:linear-gradient(to right,var(--p) 50%,var(--q) 50%)}
+.px-choices input:checked+span {background:var(--lime);border-color:var(--ink);box-shadow:2px 2px var(--ink)}
+.px-files a,#px-copy {text-decoration:none;display:flex;justify-content:center;align-items:center;flex:1 1 145px;min-height:48px;padding:8px 5px;box-shadow:2px 3px var(--ink);white-space:normal}
+.px-files a {background:var(--coral)}
+#px-copy {color:white;background:var(--ink)}
+.px-files a:hover,#px-copy:hover {color:white;background:var(--green)}
+#px-copy[data-copied=true] {color:var(--ink);background:var(--lime)}
+.px-instructions {margin:14px 0 8px;line-height:1.45}
+#px-markdown {display:block;background:var(--bg);padding:10px 12px;border-radius:8px;overflow-wrap:anywhere}
+.px-learn {margin-top:35px;line-height:1.6}
+.px-learn p {max-width:72ch}
+@media (max-width:760px){
+  #px-editor {grid-template-columns:1fr;gap:16px}
+  .px:has(#px-editor[hidden])::after {min-height:980px}
+  .px,.px-learn {max-width:530px}
+  #px-grid {max-width:244px;margin-top:10px}
+  .px-choices {margin-top:8px}
+  .px-hint {margin-top:9px;font-size:.84rem}
+  .px-proof {margin-top:5px}
+  .px-proof img {padding:12px 6px}
+  .px header>p:last-child {margin-bottom:12px;font-size:.95rem;line-height:1.4}
+}
+@media(max-width:380px){
+  .px-choices {gap:3px}
+  .px-choices button,.px-choices span {font-size:.85rem}
+  .px-pad,.px-result {padding:10px}
+}
+@media(forced-colors:active){
+  #px-grid button {border:1px solid ButtonText}
+  #px-grid button[aria-pressed=true]::before {content:"";display:block;margin:auto;width:60%;height:60%;background:ButtonText;forced-color-adjust:none}
+  .px-choices input:checked+span {outline:3px solid Highlight}
+}

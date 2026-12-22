@@ -1,0 +1,40 @@
+# Pixel Sprig
+
+Draw a tiny stamp on a 7×7 grid and turn it into a transparent SVG divider. This sprout is the editor’s default output.
+
+![](./pixel-divider.svg)
+
+[Draw on CopySprig](https://copysprig.com/pixel-divider/) · [Download the offline editor](https://github.com/ariel-hi/pixel-sprig/releases/download/v1.0.0/pixel-sprig.html)
+
+## Add a line to your README
+
+1. Pick a starting shape or a blank grid. Click squares to flip them. With a keyboard, use the arrow keys and Space. Undo restores the previous drawing.
+2. Choose a pair of colors and compare the two previews. Clear **Repeat** for a single stamp.
+3. Download `pixel-divider.svg` to the folder containing `README.md`. Leave a blank line on either side of this Markdown.
+
+```md
+![](./pixel-divider.svg)
+```
+
+Commit both files. The divider is decorative, so the alt text is empty. Use regular headings for section titles. The image travels with your project, including offline copies. No remote renderer, access token, scheduled workflow or external font is needed.
+
+## One stamp instead of three
+
+Select **Heart** and **Sea**, clear **Repeat**, then save the file as `heart.svg`. Change the path to `![](./heart.svg)` for this result.
+
+![](./heart.svg)
+
+## Run it locally
+
+Open `pixel-sprig.html` in a modern browser. It works without a connection or an install. The drawing lives in memory. Save before reloading. The editor makes the image using two SVG paths and offers a plain Markdown line if clipboard access is unavailable.
+
+To rebuild and check the included outputs, use Node.js 22 or newer from this directory.
+
+```sh
+node build.mjs
+node --test tests/pixels.test.mjs
+```
+
+The source for the drawing grid and SVG export is shared with [CopySprig](https://copysprig.com/pixel-divider/). This offline edition uses system fonts and has no analytics. Source and sample designs are available under [0BSD](LICENSE). Credit is optional.
+
+Maintained by Ariel from CopySprig.
