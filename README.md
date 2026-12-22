@@ -6,6 +6,10 @@ Draw a tiny stamp on a 7×7 grid and turn it into a transparent SVG divider. Thi
 
 [Draw on CopySprig](https://copysprig.com/pixel-divider/) · [Download the offline editor](https://github.com/ariel-hi/pixel-sprig/releases/download/v1.0.0/pixel-sprig.html)
 
+I’m Ariel from CopySprig. The same seven-by-seven grid can give you a row of purple sprouts or a single teal heart. Try the two settings below to compare them on light and dark backgrounds.
+
+![Two Pixel Sprig editor views show the same seven-by-seven grid size. One divider repeats a purple sprout three times. The other centers one teal heart.](./pixel-sprig.jpg)
+
 ## Add a line to your README
 
 1. Pick a starting shape or a blank grid. Click squares to flip them. With a keyboard, use the arrow keys and Space. Undo restores the previous drawing.
