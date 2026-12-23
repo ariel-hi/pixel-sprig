@@ -24,7 +24,7 @@ ${read('src/pixels.css')}
 <body><main>${editor()}</main>
 <footer>
 <p id="offline-copy" role="status"></p>
-<p>This offline edition keeps the drawing in memory. Download your SVG before reloading. Use the artwork freely.</p>
+<p>This offline edition keeps the drawing in memory. Save your SVG or PNG before reloading. Use the artwork freely.</p>
 <p>Pixel Sprig by Ariel from CopySprig · <a href="https://copysprig.com/pixel-divider/">CopySprig editor and guide</a></p>
 </footer>
 <script>

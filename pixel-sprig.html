@@ -58,6 +58,13 @@ a{color:var(--green)}
 #px-copy {color:white;background:var(--ink)}
 .px-files a:hover,#px-copy:hover {color:white;background:var(--green)}
 #px-copy[data-copied=true] {color:var(--ink);background:var(--lime)}
+#px-games {margin-top:14px;background:var(--bg);border:2px solid var(--ink);border-radius:14px;padding:0 12px}
+#px-games summary {cursor:pointer;min-height:46px;padding:11px 0;font:600 1.1rem/1.35 var(--display)}
+#px-games summary:focus-visible,#px-scale:focus-visible {outline:3px solid var(--green);outline-offset:1px}
+#px-games[open] {padding-bottom:14px}
+#px-scale {min-height:44px;background:white;border:2px solid var(--ink);color:var(--ink);padding:5px 10px;border-radius:10px;font:inherit;margin:2px 0 12px 10px}
+#px-games a:not(:hover) {background:var(--lime)}
+#px-games a[hidden] {display:none}
 .px-instructions {margin:14px 0 8px;line-height:1.45}
 #px-markdown {display:block;background:var(--bg);padding:10px 12px;border-radius:8px;overflow-wrap:anywhere}
 .px-learn {margin-top:35px;line-height:1.6}
@@ -89,7 +96,7 @@ a{color:var(--green)}
     <header>
       <p class="eyebrow">Pixel Sprig</p>
       <h1>Pixel art divider maker</h1>
-      <p>Draw one tiny stamp. Turn it into a line for a GitHub README or a personal site.</p>
+      <p>Draw a tiny stamp for a GitHub README, game menu or personal site.</p>
     </header>
     <div id="px-editor" hidden>
       <section class="px-pad" aria-labelledby="px-draw">
@@ -109,15 +116,25 @@ a{color:var(--green)}
           <button type="button" class="copy" id="px-copy" data-pixel-copy>Copy Markdown</button>
         </div>
         <p id="px-output"></p>
-        <p class="px-instructions">Save <strong>pixel-divider.svg</strong> next to <strong>README.md</strong>. Paste this line between two paragraphs, with a blank line on each side.</p>
+        <details id="px-games">
+          <summary>PNG for games</summary>
+          <label for="px-scale">Pixel scale</label>
+          <select id="px-scale"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select>
+          <div class="px-files">
+            <a id="px-stamp" download="pixel-stamp.png" hidden></a>
+            <a id="px-png" download="pixel-divider.png" hidden></a>
+          </div>
+          <p class="px-hint" id="px-hint" role="status"></p>
+        </details>
+        <p class="px-instructions">For Markdown, save <strong>pixel-divider.svg</strong> next to <strong>README.md</strong>. Paste this line between two paragraphs, with a blank line on each side.</p>
         <code id="px-markdown">![](./pixel-divider.svg)</code>
       </section>
     </div>
-    <noscript><p>Enable JavaScript to draw on the grid and save your SVG.</p></noscript>
+    <noscript><p>Enable JavaScript to draw on the grid and save your images.</p></noscript>
   </article></main>
 <footer>
 <p id="offline-copy" role="status"></p>
-<p>This offline edition keeps the drawing in memory. Download your SVG before reloading. Use the artwork freely.</p>
+<p>This offline edition keeps the drawing in memory. Save your SVG or PNG before reloading. Use the artwork freely.</p>
 <p>Pixel Sprig by Ariel from CopySprig · <a href="https://copysprig.com/pixel-divider/">CopySprig editor and guide</a></p>
 </footer>
 <script>
@@ -137,12 +154,12 @@ const palettes = {
   Slate: ['#748298','#97a5b9']
 };
 const markdown='![](./pixel-divider.svg)';
-function divider(rows,ink='Iris',repeat=true){
+function geometry(rows,ink,repeat){
   if(!Array.isArray(rows)||rows.length!==7||!Array.from(rows).every(r=>Number.isInteger(r)&&r>=0&&r<128)||
     typeof ink!=='string'||!Object.hasOwn(palettes,ink)||typeof repeat!=='boolean')throw new TypeError('Invalid pixel settings');
   const [main,accent]=palettes[ink];
   const pixels=[],details=[];
-  const bar=(x,y,w=1,h=1)=>'M'+x+' '+y+'h'+w+'v'+h+'h-'+w+'z';
+  const bar=(x,y,w=1,h=1)=>[x,y,w,h];
   const centers=rows.some(Boolean)?repeat?[22,70,118]:[70]:[];
   for(const cx of centers) {
     for(let y=0;y<7;y++) {
@@ -170,9 +187,41 @@ function divider(rows,ink='Iris',repeat=true){
     if(centers.length){draw(details,64,4);draw(details,64,6);}
   }
   if(!centers.length)pixels.push(bar(63,5,15));
+  return {main,accent,pixels,details};
+}
+
+function divider(rows,ink='Iris',repeat=true){
+  const {main,accent,pixels,details}=geometry(rows,ink,repeat);
+  const path=([x,y,w,h])=>'M'+x+' '+y+'h'+w+'v'+h+'h-'+w+'z';
   return '<svg xmlns="http://www.w3.org/2000/svg" width="1128" height="88" viewBox="0 0 141 11" shape-rendering="crispEdges">\n'+
-    '  <path fill="'+main+'" d="'+pixels.join('')+'"/>\n'+
-    '  <path fill="'+accent+'" d="'+details.join('')+'"/>\n</svg>\n';
+    '  <path fill="'+main+'" d="'+pixels.map(path).join('')+'"/>\n'+
+    '  <path fill="'+accent+'" d="'+details.map(path).join('')+'"/>\n</svg>\n';
+}
+
+// Draw integer rectangles on transparent canvases, including at native resolution.
+function gameAssets(rows,ink,repeat,scale,makeCanvas){
+  if(![1,2,4,8].includes(scale))throw new RangeError('Invalid scale');
+  const {main,accent,pixels,details}=geometry(rows,ink,repeat);
+  function render(stamp){
+    const canvas=makeCanvas();
+    canvas.width=(stamp?7:141)*scale;
+    canvas.height=(stamp?7:11)*scale;
+    const ctx=canvas.getContext('2d');
+    const draw=(x,y,w,h)=>ctx.fillRect(x*scale,y*scale,w*scale,h*scale);
+    ctx.fillStyle=main;
+    if(stamp){
+      // Only the center stamp can intersect this box, even in repeat mode.
+      for(const [x,y,w,h] of pixels)if(x>=67&&x<74)draw(x-67,y-2,w,h);
+    }else{
+      for(const rect of pixels)draw(...rect);
+      ctx.fillStyle=accent;
+      for(const rect of details)draw(...rect);
+    }
+    const url=canvas.toDataURL('image/png');
+    if(!url.startsWith('data:image/png;base64,'))throw new Error('PNG export unavailable');
+    return {url,size:canvas.width+' × '+canvas.height};
+  }
+  return {line:render(false),stamp:rows.some(Boolean)?render(true):null};
 }
 
 // SPDX-License-Identifier: 0BSD
@@ -181,6 +230,28 @@ function mount(copyLine){
   const get=id=>document.getElementById('px-'+id);
   const panel=get('editor'),grid=get('grid'),file=get('file'),repeat=get('repeat');
   const copy=get('copy'),undo=get('undo'),note=get('output');
+  const games=get('games'),scale=get('scale'),line=get('png'),stamp=get('stamp');
+  function updateGames(){
+    if(!games.open)return;
+    const ink=panel.querySelector('input[name="px-ink"]:checked').value;
+    for(const link of [line,stamp])link.removeAttribute('href');
+    try{
+      const assets=gameAssets(rows,ink,repeat.checked,Number(scale.value),()=>document.createElement('canvas'));
+      line.textContent='Divider · '+assets.line.size;
+      line.href=assets.line.url;
+      stamp.hidden=!assets.stamp;
+      if(assets.stamp){
+        stamp.textContent='Stamp · '+assets.stamp.size;
+        stamp.href=assets.stamp.url;
+      }
+      line.hidden=false;
+      get('hint').textContent=assets.stamp?'The stamp uses the first color. Both PNGs have transparent backgrounds.':'Draw a pixel to unlock the stamp. You can still save the divider.';
+    }catch{
+      line.hidden=stamp.hidden=true;
+      get('hint').textContent='PNG export is unavailable here. You can still use Download SVG.';
+    }
+  }
+  games.addEventListener('toggle',updateGames);
   const previews=panel.querySelectorAll('.px-proof img');
   const history=[],cells=[];
   let rows=stamps.Sprout.slice(),objectUrl;
@@ -204,6 +275,7 @@ function mount(copyLine){
     if(previous)URL.revokeObjectURL(previous);
     const message=repeat.disabled?'Blank stamp. Draw a pixel to add it to the line.':'Transparent SVG · '+blob.size.toLocaleString('en-US')+' bytes';
     if(note.textContent!==message)note.textContent=message;
+    updateGames();
   }
   function change(next){
     if(next.every((v,i)=>v===rows[i]))return;

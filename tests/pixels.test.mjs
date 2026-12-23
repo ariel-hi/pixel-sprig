@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {divider,stamps,palettes,markdown} from '../src/pixel-divider.mjs';
+import {divider,stamps,palettes,markdown,gameAssets} from '../src/pixel-divider.mjs';
 
 test('each of the 49 squares maps to the requested pixel in all three stamps',()=>{
   for(let i=0;i<49;i++){
@@ -43,4 +43,52 @@ test('no editable text or untrusted controls in exported image',()=>{
   for(const bad of [[],null,Array(7),Array(7).fill('12'),Array(7).fill(-1),Array(7).fill(128),Array(7).fill(2.2)])assert.throws(()=>divider(bad));
   for(const bad of ['__proto__','toString','" onload="','red',null])assert.throws(()=>divider(stamps.Cat,bad));
   assert.throws(()=>divider(stamps.Sprout,'Iris',1));
+});
+
+test('PNG layers have the exact colors and pixel bounds of both SVG paths at each scale',()=>{
+  for(const rows of [...Object.values(stamps),Array(7).fill(127),[85,42,85,42,85,42,85]]){
+    for(const color of Object.keys(palettes))for(const repeat of [true,false])for(const scale of [1,2,4,8]){
+      const calls=[];
+      function canvas(){
+        const rects=[];
+        const context={fillRect(...r){rects.push([this.fillStyle,...r]);}};
+        return {getContext(type){assert.equal(type,'2d');return context;},toDataURL(mime){
+          assert.equal(mime,'image/png');
+          calls.push([this.width,this.height,rects]);
+          return 'data:image/png;base64,AA==';
+        }};
+      }
+      const result=gameAssets(rows,color,repeat,scale,canvas);
+      const expected=[];
+      const svg=divider(rows,color,repeat);
+      for(const [,ink,path] of svg.matchAll(/fill="(#[a-f0-9]+)" d="([^"]+)"/g)){
+        for(const [,x,y,w,h] of path.matchAll(/M(\d+) (\d+)h(\d+)v(\d+)/g))expected.push([ink,x*scale,y*scale,w*scale,h*scale]);
+      }
+      assert.deepEqual(calls[0],[scale*141,scale*11,expected]);
+      assert.equal(result.line.size,141*scale+' × '+11*scale);
+      if(!rows.some(Boolean)){
+        assert.equal(result.stamp,null);
+        assert.equal(calls.length,1);
+        continue;
+      }
+      const [width,height,rects]=calls[1];
+      assert.deepEqual([width,height],[scale*7,scale*7]);
+      const decoded=Array(7).fill(0);
+      for(const [ink,x,y,w,h] of rects){
+        assert.equal(ink,palettes[color][0]);
+        assert.equal(h,scale);
+        assert.ok(x>=0&&x+w<=width&&y>=0&&y+h<=height&&x%scale===0&&y%scale===0&&w%scale===0);
+        for(let i=x;i<x+w;i+=scale)decoded[y/scale]|=64>>(i/scale);
+      }
+      assert.deepEqual(decoded,rows);
+    }
+  }
+});
+test('unavailable PNG support leaves SVG available and invalid scale never allocates a canvas',()=>{
+  const render=(scale=1,make)=>gameAssets(stamps.Heart,'Sea',false,scale,make);
+  for(const s of [-1,0,3,16,1.5,'4',NaN])assert.throws(()=>render(s,()=>assert.fail()),RangeError);
+  const denied=()=>({getContext:()=>({fillRect(){}}),toDataURL:()=> 'data:,'});
+  assert.throws(()=>render(4,denied),/PNG export unavailable/);
+  assert.throws(()=>render(4,()=>({getContext:()=>null})));
+  assert.match(divider(stamps.Heart,'Sea',false),/^<svg/);
 });

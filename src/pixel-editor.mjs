@@ -1,10 +1,32 @@
 // SPDX-License-Identifier: 0BSD
-import {stamps,palettes,markdown,divider} from './pixel-divider.mjs';
+import {stamps,palettes,markdown,divider,gameAssets} from './pixel-divider.mjs';
 
 export function mount(copyLine){
   const get=id=>document.getElementById('px-'+id);
   const panel=get('editor'),grid=get('grid'),file=get('file'),repeat=get('repeat');
   const copy=get('copy'),undo=get('undo'),note=get('output');
+  const games=get('games'),scale=get('scale'),line=get('png'),stamp=get('stamp');
+  function updateGames(){
+    if(!games.open)return;
+    const ink=panel.querySelector('input[name="px-ink"]:checked').value;
+    for(const link of [line,stamp])link.removeAttribute('href');
+    try{
+      const assets=gameAssets(rows,ink,repeat.checked,Number(scale.value),()=>document.createElement('canvas'));
+      line.textContent='Divider · '+assets.line.size;
+      line.href=assets.line.url;
+      stamp.hidden=!assets.stamp;
+      if(assets.stamp){
+        stamp.textContent='Stamp · '+assets.stamp.size;
+        stamp.href=assets.stamp.url;
+      }
+      line.hidden=false;
+      get('hint').textContent=assets.stamp?'The stamp uses the first color. Both PNGs have transparent backgrounds.':'Draw a pixel to unlock the stamp. You can still save the divider.';
+    }catch{
+      line.hidden=stamp.hidden=true;
+      get('hint').textContent='PNG export is unavailable here. You can still use Download SVG.';
+    }
+  }
+  games.addEventListener('toggle',updateGames);
   const previews=panel.querySelectorAll('.px-proof img');
   const history=[],cells=[];
   let rows=stamps.Sprout.slice(),objectUrl;
@@ -28,6 +50,7 @@ export function mount(copyLine){
     if(previous)URL.revokeObjectURL(previous);
     const message=repeat.disabled?'Blank stamp. Draw a pixel to add it to the line.':'Transparent SVG · '+blob.size.toLocaleString('en-US')+' bytes';
     if(note.textContent!==message)note.textContent=message;
+    updateGames();
   }
   function change(next){
     if(next.every((v,i)=>v===rows[i]))return;

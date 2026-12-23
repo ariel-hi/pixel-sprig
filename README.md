@@ -4,7 +4,7 @@ Draw a tiny stamp on a 7×7 grid and turn it into a transparent SVG divider. Thi
 
 ![](./pixel-divider.svg)
 
-[Draw on CopySprig](https://copysprig.com/pixel-divider/) · [Download the offline editor](https://github.com/ariel-hi/pixel-sprig/releases/download/v1.0.0/pixel-sprig.html)
+[Draw on CopySprig](https://copysprig.com/pixel-divider/) · [Download the offline editor](https://github.com/ariel-hi/pixel-sprig/releases/download/v1.1.0/pixel-sprig.html)
 
 I’m Ariel from CopySprig. The same seven-by-seven grid can give you a row of purple sprouts or a single teal heart. Try the two settings below to compare them on light and dark backgrounds.
 
@@ -28,9 +28,28 @@ Select **Heart** and **Sea**, clear **Repeat**, then save the file as `heart.svg
 
 ![](./heart.svg)
 
+## Make a life counter and a menu divider
+
+I used **Heart** with **Iris** and **Repeat** on for both of these images. Open **PNG for games**, choose **4×**, then save the stamp and divider. Both have transparent backgrounds.
+
+![A purple pixel heart](./heart-stamp.png)
+
+![](./heart-divider.png)
+
+[Get the heart](./heart-stamp.png) · [Get the matching divider](./heart-divider.png)
+
+| Pixel scale | Stamp | Divider |
+| --- | --- | --- |
+| 1× | 7 × 7 | 141 × 11 |
+| 2× | 14 × 14 | 282 × 22 |
+| 4× | 28 × 28 | 564 × 44 |
+| 8× | 56 × 56 | 1128 × 88 |
+
+For a smaller counter, save at 1×. Place one stamp for each life left. The stamp uses the first color in the pair. Turn off **Repeat** if you want a single heart in the middle of the divider.
+
 ## Run it locally
 
-Open `pixel-sprig.html` in a modern browser. It works without a connection or an install. The drawing lives in memory. Save before reloading. The editor makes the image using two SVG paths and offers a plain Markdown line if clipboard access is unavailable.
+Open `pixel-sprig.html` in a modern browser. It works without a connection or an install. The drawing lives in memory. Save before reloading. The editor makes the vector divider using two SVG paths and offers a plain Markdown line if clipboard access is unavailable.
 
 To rebuild and check the included outputs, use Node.js 22 or newer from this directory.
 
@@ -39,6 +58,6 @@ node build.mjs
 node --test tests/pixels.test.mjs
 ```
 
-The source for the drawing grid and SVG export is shared with [CopySprig](https://copysprig.com/pixel-divider/). This offline edition uses system fonts and has no analytics. Source and sample designs are available under [0BSD](LICENSE). Credit is optional.
+The source for the drawing grid and PNG and SVG exports is shared with [CopySprig](https://copysprig.com/pixel-divider/). This offline edition uses system fonts and has no analytics. Source and sample designs are available under [0BSD](LICENSE). Credit is optional.
 
 Maintained by Ariel from CopySprig.

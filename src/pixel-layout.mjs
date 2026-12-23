@@ -6,7 +6,7 @@ export function editor(){
     <header>
       <p class="eyebrow">Pixel Sprig</p>
       <h1>Pixel art divider maker</h1>
-      <p>Draw one tiny stamp. Turn it into a line for a GitHub README or a personal site.</p>
+      <p>Draw a tiny stamp for a GitHub README, game menu or personal site.</p>
     </header>
     <div id="px-editor" hidden>
       <section class="px-pad" aria-labelledby="px-draw">
@@ -26,10 +26,20 @@ export function editor(){
           <button type="button" class="copy" id="px-copy" data-pixel-copy>Copy Markdown</button>
         </div>
         <p id="px-output"></p>
-        <p class="px-instructions">Save <strong>pixel-divider.svg</strong> next to <strong>README.md</strong>. Paste this line between two paragraphs, with a blank line on each side.</p>
+        <details id="px-games">
+          <summary>PNG for games</summary>
+          <label for="px-scale">Pixel scale</label>
+          <select id="px-scale"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select>
+          <div class="px-files">
+            <a id="px-stamp" download="pixel-stamp.png" hidden></a>
+            <a id="px-png" download="pixel-divider.png" hidden></a>
+          </div>
+          <p class="px-hint" id="px-hint" role="status"></p>
+        </details>
+        <p class="px-instructions">For Markdown, save <strong>pixel-divider.svg</strong> next to <strong>README.md</strong>. Paste this line between two paragraphs, with a blank line on each side.</p>
         <code id="px-markdown">${markdown}</code>
       </section>
     </div>
-    <noscript><p>Enable JavaScript to draw on the grid and save your SVG.</p></noscript>
+    <noscript><p>Enable JavaScript to draw on the grid and save your images.</p></noscript>
   </article>`;
 }

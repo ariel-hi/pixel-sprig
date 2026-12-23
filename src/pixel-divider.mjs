@@ -13,12 +13,12 @@ export const palettes = {
   Slate: ['#748298','#97a5b9']
 };
 export const markdown='![](./pixel-divider.svg)';
-export function divider(rows,ink='Iris',repeat=true){
+function geometry(rows,ink,repeat){
   if(!Array.isArray(rows)||rows.length!==7||!Array.from(rows).every(r=>Number.isInteger(r)&&r>=0&&r<128)||
     typeof ink!=='string'||!Object.hasOwn(palettes,ink)||typeof repeat!=='boolean')throw new TypeError('Invalid pixel settings');
   const [main,accent]=palettes[ink];
   const pixels=[],details=[];
-  const bar=(x,y,w=1,h=1)=>'M'+x+' '+y+'h'+w+'v'+h+'h-'+w+'z';
+  const bar=(x,y,w=1,h=1)=>[x,y,w,h];
   const centers=rows.some(Boolean)?repeat?[22,70,118]:[70]:[];
   for(const cx of centers) {
     for(let y=0;y<7;y++) {
@@ -46,7 +46,39 @@ export function divider(rows,ink='Iris',repeat=true){
     if(centers.length){draw(details,64,4);draw(details,64,6);}
   }
   if(!centers.length)pixels.push(bar(63,5,15));
+  return {main,accent,pixels,details};
+}
+
+export function divider(rows,ink='Iris',repeat=true){
+  const {main,accent,pixels,details}=geometry(rows,ink,repeat);
+  const path=([x,y,w,h])=>'M'+x+' '+y+'h'+w+'v'+h+'h-'+w+'z';
   return '<svg xmlns="http://www.w3.org/2000/svg" width="1128" height="88" viewBox="0 0 141 11" shape-rendering="crispEdges">\n'+
-    '  <path fill="'+main+'" d="'+pixels.join('')+'"/>\n'+
-    '  <path fill="'+accent+'" d="'+details.join('')+'"/>\n</svg>\n';
+    '  <path fill="'+main+'" d="'+pixels.map(path).join('')+'"/>\n'+
+    '  <path fill="'+accent+'" d="'+details.map(path).join('')+'"/>\n</svg>\n';
+}
+
+// Draw integer rectangles on transparent canvases, including at native resolution.
+export function gameAssets(rows,ink,repeat,scale,makeCanvas){
+  if(![1,2,4,8].includes(scale))throw new RangeError('Invalid scale');
+  const {main,accent,pixels,details}=geometry(rows,ink,repeat);
+  function render(stamp){
+    const canvas=makeCanvas();
+    canvas.width=(stamp?7:141)*scale;
+    canvas.height=(stamp?7:11)*scale;
+    const ctx=canvas.getContext('2d');
+    const draw=(x,y,w,h)=>ctx.fillRect(x*scale,y*scale,w*scale,h*scale);
+    ctx.fillStyle=main;
+    if(stamp){
+      // Only the center stamp can intersect this box, even in repeat mode.
+      for(const [x,y,w,h] of pixels)if(x>=67&&x<74)draw(x-67,y-2,w,h);
+    }else{
+      for(const rect of pixels)draw(...rect);
+      ctx.fillStyle=accent;
+      for(const rect of details)draw(...rect);
+    }
+    const url=canvas.toDataURL('image/png');
+    if(!url.startsWith('data:image/png;base64,'))throw new Error('PNG export unavailable');
+    return {url,size:canvas.width+' × '+canvas.height};
+  }
+  return {line:render(false),stamp:rows.some(Boolean)?render(true):null};
 }
