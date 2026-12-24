@@ -4,7 +4,7 @@ Draw a tiny stamp on a 7×7 grid and turn it into a transparent SVG divider. Thi
 
 ![](./pixel-divider.svg)
 
-[Draw on CopySprig](https://copysprig.com/pixel-divider/) · [Download the offline editor](https://github.com/ariel-hi/pixel-sprig/releases/download/v1.1.0/pixel-sprig.html)
+[Try the life counter](https://ariel-hi.github.io/pixel-sprig/) · [Draw on CopySprig](https://copysprig.com/pixel-divider/) · [Download the offline editor](https://github.com/ariel-hi/pixel-sprig/releases/download/v1.1.0/pixel-sprig.html)
 
 I’m Ariel from CopySprig. The same seven-by-seven grid can give you a row of purple sprouts or a single teal heart. Try the two settings below to compare them on light and dark backgrounds.
 
@@ -48,6 +48,10 @@ I used **Heart** with **Iris** and **Repeat** on for both of these images. Open 
 For a smaller counter, save at 1×. Place one stamp for each life left. The stamp uses the first color in the pair. Turn off **Repeat** if you want a single heart in the middle of the divider.
 
 ### Try a three-life counter in Canvas
+
+[Play the demo](https://ariel-hi.github.io/pixel-sprig/). Lose one life, pause, then try a new stamp or divider from **PNG for games**. Resume with two lives left. Your images stay in your browser. **Save offline demo** gives you a single HTML file with the original hearts included.
+
+For a short code example with separate PNG files, follow these steps.
 
 [Download the project ZIP](https://github.com/ariel-hi/pixel-sprig/archive/refs/heads/main.zip), extract it and open [life-counter.html](./life-counter.html) in your browser. Press **Lose a life** three times, then **Play again**. I used one stamp for all three slots. The loop in `render()` fades the empty slots and the status line gives the same count in words.
 

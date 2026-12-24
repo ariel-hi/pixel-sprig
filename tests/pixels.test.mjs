@@ -92,3 +92,16 @@ test('unavailable PNG support leaves SVG available and invalid scale never alloc
   assert.throws(()=>render(4,()=>({getContext:()=>null})));
   assert.match(divider(stamps.Heart,'Sea',false),/^<svg/);
 });
+
+test('the portable life counter embeds the published PNGs and has no remote scripts',async()=>{
+  const {readFile}=await import('node:fs/promises');
+  const page=await readFile(new URL('../docs/index.html',import.meta.url),'utf8');
+  const urls=[...page.matchAll(/data:image\/png;base64,([^']+)/g)];
+  assert.equal(urls.length,2);
+  for (const [i,name] of ['stamp','divider'].entries()) {
+    const original=await readFile(new URL('../heart-'+name+'.png',import.meta.url));
+    assert.deepEqual(Buffer.from(urls[i][1],'base64'),original);
+  }
+  assert.doesNotMatch(page,/<script [^>]*src=|fetch\(|XMLHttpRequest|sendBeacon|localStorage|\u2014/);
+  assert.match(page,/download="three-lives.html" href="index.html"/);
+});

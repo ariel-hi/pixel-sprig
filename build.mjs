@@ -49,3 +49,5 @@ mount(async (text,button)=>{
 save('pixel-sprig.html',html);
 save('pixel-divider.svg',divider(stamps.Sprout));
 save('heart.svg',divider(stamps.Heart,'Sea',false));
+const png=file=>'data:image/png;base64,'+readFileSync(new URL(file,import.meta.url)).toString('base64');
+save('docs/index.html',read('src/three-lives.html').replace('heart-stamp.png',png('heart-stamp.png')).replace('heart-divider.png',png('heart-divider.png')));

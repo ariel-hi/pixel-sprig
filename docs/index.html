@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Try your pixel art in a three-life counter and pause menu. Swap in a PNG locally or take the whole demo offline.">
+<title>Three lives | Pixel Sprig by CopySprig</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#121129;color:#fff5e3;font:1rem/1.5 system-ui,sans-serif}
+main{max-width:660px;margin:auto;padding:clamp(1rem,4vw,2rem)}
+header,nav,.controls{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+header{font:700 .88rem monospace;text-transform:uppercase;letter-spacing:.11em;color:#abf3d8}
+section{margin:1.4rem 0;padding:1.6rem .7rem 2rem;text-align:center;background:linear-gradient(#272056,#37245d);border:2px solid #9075d8;box-shadow:0 6px #080819}
+h1{font:700 clamp(1.55rem,6vw,2.55rem)/1.2 monospace;margin:.45rem 0;text-shadow:0 4px #17132a}
+h2{font-size:1.14rem;margin:0}
+p{margin:.6rem 0 1rem}
+canvas{display:block;width:100%;max-width:564px;height:auto;margin:1rem auto 0;image-rendering:pixelated;background:#fff3d9}
+.controls{justify-content:center}
+button,::file-selector-button{font:bold .94rem monospace;padding:.8rem;border:0;cursor:pointer;background:#abf3d8;color:#17132a;box-shadow:0 4px #57958f}
+button:disabled{opacity:.6;cursor:default}
+#pause,::file-selector-button{background:#ffe2a9;box-shadow:0 4px #c28c6b}
+a{color:#d9c3ff;text-underline-offset:.23em}
+:focus-visible{outline:3px solid white;outline-offset:5px}
+input{width:100%;padding:0 0 6px;color:#dbd0ff;font:inherit}
+#note{color:#abf3d8;overflow-wrap:anywhere}
+nav{border-top:1px solid #554478;padding:1rem 0;gap:.65rem;font-size:.93rem}
+</style>
+<main>
+<header>Pixel Sprig <a href="https://copysprig.com/pixel-divider/">Draw a stamp</a></header>
+<section aria-label="Life counter demo">
+<h1>Moonlit garden</h1>
+<canvas width="564" height="116" aria-hidden="true"></canvas>
+<p role="status">Loading hearts...</p>
+<div class="controls"><button id="lose" disabled>Lose a life</button><button id="pause" disabled>Pause</button></div>
+</section>
+<h2><label for="art">Try your own stamp or divider</label></h2>
+<p>In <a href="https://copysprig.com/pixel-divider/">Pixel Sprig</a>, open <b>PNG for games</b>. Save a stamp or divider at any scale. Choose one file at a time here.</p>
+<input id="art" type="file" accept="image/png" aria-describedby="note" disabled>
+<p id="note" role="status">Your PNG stays on this device. Reload to reset.</p>
+<nav><a download="three-lives.html" href="index.html" id="save">Save offline demo</a><a href="https://github.com/ariel-hi/pixel-sprig#try-a-three-life-counter-in-canvas">Get the Canvas code</a></nav>
+</main>
+<script>
+const $ = id => document.getElementById(id)
+const ctx = document.querySelector('canvas').getContext('2d')
+const line = document.querySelector('p[role=status]')
+const lose = $('lose'), pause = $('pause'), art = $('art')
+let stamp = new Image(), divider = new Image(), lives = 3, paused = false
+stamp.src = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAYAAAByDd+UAAAAhklEQVR4AeyS0QmAQAxD623gbk7jAE7jbo6g5C+kcKXYv6sQaEnawvOGyXcdzzuTxG2Whad5d1AD1f0CB8GZFSHkLOpsfgGkEZJqv5FWE7VG2kjTBMZ57xsrvSEY4N2o+5UGwPK2QwrOrOxKnkWt8+6gBqr7Pmj4DyxFzB5q9bVvpErkd/8BAAD///K9auIAAAAGSURBVAMA3NRrWcTeq58AAAAASUVORK5CYII='
+divider.src = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAjQAAAAsCAYAAABykSLcAAAEj0lEQVR4AezbwW0dIRAAUMcdpLe0kCZyiXJJE2khvaUER9zQyN4xf9kPC88S0mJmYXhwGHnl1xc/BAgQIECAAIGbCyhobn6A0idAgACBZwhYY3YBBc3sJyQ/AgQIECBAIBVQ0KREAggQIHC9gBUIEDgnoKA55+dtAgQIECBAYAIBBc0EhyAFAtcLWIEAAQJrCyho1j5fuyNAgAABAlsIKGi2OObrN2kFAgQIECAwUkBBc1L/97d/b0ctTn8UW8ZivD6BmQXKnT1qMfej2DIW4/UJzCxQ7uxRi7kfxZaxGK/fJnCTgqZtU6IJECBAgACBvQQUNHudt90SIECAwMoCG+9NQbPx4ds6AQIECBBYRUBB03iS5Ttn3bLX69jy3Ds+m2/38X/ff77VbXePs/svd7hu2Xx1bHnuHZ/Nt/t4fffLcwePracod7huGUYdW557x2fz7TauoNntxO2XAAECBAgsKKCgWfBQbYnAbQUkToAAgQcFFDQPwnmNAAECBAgQmEdg+4KmfFeu2zxH87lM6tzL8+feWjeqGNQt7PSlHivPcXy3fjGo2932X+denu+Wf+98i0Hd4vz1WHmO47v1i0Hd7rb/OvfyfLf8e+e7fUHTG9R8BAgQIECAwPMFFDQ9zc1FgAABAgQIDBFQ0AxhtygBAgQIENhX4Iqdv5bvbkctWzS+m8WX/8Uf2WJ+X//8+lK3OD57v869PMd8R1q/t3bML/Zb71Nr/LPXe89g5O/i/sudqVscn71f516eY74jrd9bO+YX+633uTX+2eu9ZzDyd3H/5c7ULY7P3q9zL88x35HWZe2YT+y33t8YH/v+QhOF9QkQIEDg5gLS31FAQbPjqdszAQIECBBYTEBBs9iB2g4BAtcLWIEAgfkEXst3t6OWpRzfzeJ//P36ZWSL+cVvcHE89mPucfxsv3X+LP843+h+5tN6n1rj4/qt77fGj/aO68f9Z/cnxmfzxfjWfuv8Wf5xvtH9zKP1frXGx/Vb32+NH+0d14/7z+5PjM/mi/Gt/db5s/zjfM/uZ/tvvU8xPvb9hSYTN07g6QIWJECAAIFWAQVNq5h4AgQIECBAYDoBBc10R3J9QlYgQIAAAQKrCWxf0MRvcK0HHL9JPvv9s/m35jt7fOaRjc++v975nfVw/3ufyLn5svPMxs+tfr+3z3q4/3Od+QUFzVwblA0BAgQIECCwvoCCZv0ztkMCBAgQmFFATl0FFDRdOU1GgAABAgQIjBBQ0HRWz76pZuOd09l+urPfyLcHbATI7nc23ric8GOBF/c/Aeo8nN3vbLxzOttNp6DZ7shtmAABAgQIrCegoFnvTO2IwHMErEKAAIGJBBQ0Ex2GVAgQIECAAIHHBBQ0j7l9+i3fTD9NFQP1FxBw/xc4RFt4WMD9f5juoRcVNA+xeYkAAQIECBCYSWDfgmamU5ALAQIECBAgcEpAQXOKz8sECBAgQGBtgbvsTkFzl5OSJwECBAgQIPChgILmQxoDBAgQIHC9gBUI9BFQ0PRxNAsBAgQIECAwUEBBMxDf0gQIXC9gBQIE9hD4DwAA//8CrqoWAAAABklEQVQDAGlzkLOF0m3CAAAAAElFTkSuQmCC'
+if (location.protocol === 'file:') $('save').remove()
+function render() {
+  ctx.clearRect(0,0,564,116)
+  ctx.imageSmoothingEnabled = false
+  ctx.drawImage(divider,0,paused ? 61 : 10,564,44)
+  for (let i=0; i<3; i++) {
+    ctx.globalAlpha = i < lives ? 1 : .22
+    ctx.drawImage(stamp,224+i*44,paused ? 18 : 73,28,28)
+  }
+  ctx.globalAlpha = 1
+  document.querySelector('h1').textContent = paused ? 'Paused' : 'Moonlit garden'
+  line.textContent = (paused ? 'Paused. ' : '') + (lives === 0 ? 'Game over' : lives === 1 ? '1 life left' : lives+' lives left')
+  lose.textContent = lives ? 'Lose a life' : 'Play again'
+  lose.disabled = paused
+  pause.disabled = !lives
+  pause.textContent = paused ? 'Resume' : 'Pause'
+}
+Promise.all([stamp.decode(),divider.decode()]).then(() => {
+  render()
+  art.disabled = false
+  lose.onclick = () => { lives = lives ? lives-1 : 3; render() }
+  pause.onclick = () => { paused = !paused; render() }
+}).catch(() => { line.textContent = 'Could not load the sample images. Try downloading the demo again.' })
+art.onchange = async () => {
+  const file = art.files[0]
+  if (!file) return
+  let url
+  try {
+    if (file.size > 1024*1024) throw Error()
+    const header = new DataView(await file.slice(0,24).arrayBuffer())
+    if (header.getUint32(0)!==0x89504e47 || header.getUint32(4)!==0x0d0a1a0a) throw Error()
+    const w=header.getUint32(16), h=header.getUint32(20)
+    const square=w===h
+    if (![1,2,4,8].some(n => w===n*(square?7:141) && h===n*(square?7:11))) throw Error()
+    const img = new Image()
+    url = URL.createObjectURL(new Blob([file],{type:'image/png'}))
+    img.src = url
+    await img.decode()
+    if (square) stamp = img
+    else divider = img
+    render()
+    $('note').textContent = (square?'Stamp':'Divider')+' updated locally. Reload to reset.'
+  } catch {
+    $('note').textContent = 'Choose a stamp or divider PNG from Pixel Sprig under 1 MB. Your previous design is still here.'
+  } finally {
+    if (url) URL.revokeObjectURL(url)
+    art.value = ''
+  }
+}
+</script>
+</html>

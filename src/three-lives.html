@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Try your pixel art in a three-life counter and pause menu. Swap in a PNG locally or take the whole demo offline.">
+<title>Three lives | Pixel Sprig by CopySprig</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#121129;color:#fff5e3;font:1rem/1.5 system-ui,sans-serif}
+main{max-width:660px;margin:auto;padding:clamp(1rem,4vw,2rem)}
+header,nav,.controls{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+header{font:700 .88rem monospace;text-transform:uppercase;letter-spacing:.11em;color:#abf3d8}
+section{margin:1.4rem 0;padding:1.6rem .7rem 2rem;text-align:center;background:linear-gradient(#272056,#37245d);border:2px solid #9075d8;box-shadow:0 6px #080819}
+h1{font:700 clamp(1.55rem,6vw,2.55rem)/1.2 monospace;margin:.45rem 0;text-shadow:0 4px #17132a}
+h2{font-size:1.14rem;margin:0}
+p{margin:.6rem 0 1rem}
+canvas{display:block;width:100%;max-width:564px;height:auto;margin:1rem auto 0;image-rendering:pixelated;background:#fff3d9}
+.controls{justify-content:center}
+button,::file-selector-button{font:bold .94rem monospace;padding:.8rem;border:0;cursor:pointer;background:#abf3d8;color:#17132a;box-shadow:0 4px #57958f}
+button:disabled{opacity:.6;cursor:default}
+#pause,::file-selector-button{background:#ffe2a9;box-shadow:0 4px #c28c6b}
+a{color:#d9c3ff;text-underline-offset:.23em}
+:focus-visible{outline:3px solid white;outline-offset:5px}
+input{width:100%;padding:0 0 6px;color:#dbd0ff;font:inherit}
+#note{color:#abf3d8;overflow-wrap:anywhere}
+nav{border-top:1px solid #554478;padding:1rem 0;gap:.65rem;font-size:.93rem}
+</style>
+<main>
+<header>Pixel Sprig <a href="https://copysprig.com/pixel-divider/">Draw a stamp</a></header>
+<section aria-label="Life counter demo">
+<h1>Moonlit garden</h1>
+<canvas width="564" height="116" aria-hidden="true"></canvas>
+<p role="status">Loading hearts...</p>
+<div class="controls"><button id="lose" disabled>Lose a life</button><button id="pause" disabled>Pause</button></div>
+</section>
+<h2><label for="art">Try your own stamp or divider</label></h2>
+<p>In <a href="https://copysprig.com/pixel-divider/">Pixel Sprig</a>, open <b>PNG for games</b>. Save a stamp or divider at any scale. Choose one file at a time here.</p>
+<input id="art" type="file" accept="image/png" aria-describedby="note" disabled>
+<p id="note" role="status">Your PNG stays on this device. Reload to reset.</p>
+<nav><a download="three-lives.html" href="index.html" id="save">Save offline demo</a><a href="https://github.com/ariel-hi/pixel-sprig#try-a-three-life-counter-in-canvas">Get the Canvas code</a></nav>
+</main>
+<script>
+const $ = id => document.getElementById(id)
+const ctx = document.querySelector('canvas').getContext('2d')
+const line = document.querySelector('p[role=status]')
+const lose = $('lose'), pause = $('pause'), art = $('art')
+let stamp = new Image(), divider = new Image(), lives = 3, paused = false
+stamp.src = 'heart-stamp.png'
+divider.src = 'heart-divider.png'
+if (location.protocol === 'file:') $('save').remove()
+function render() {
+  ctx.clearRect(0,0,564,116)
+  ctx.imageSmoothingEnabled = false
+  ctx.drawImage(divider,0,paused ? 61 : 10,564,44)
+  for (let i=0; i<3; i++) {
+    ctx.globalAlpha = i < lives ? 1 : .22
+    ctx.drawImage(stamp,224+i*44,paused ? 18 : 73,28,28)
+  }
+  ctx.globalAlpha = 1
+  document.querySelector('h1').textContent = paused ? 'Paused' : 'Moonlit garden'
+  line.textContent = (paused ? 'Paused. ' : '') + (lives === 0 ? 'Game over' : lives === 1 ? '1 life left' : lives+' lives left')
+  lose.textContent = lives ? 'Lose a life' : 'Play again'
+  lose.disabled = paused
+  pause.disabled = !lives
+  pause.textContent = paused ? 'Resume' : 'Pause'
+}
+Promise.all([stamp.decode(),divider.decode()]).then(() => {
+  render()
+  art.disabled = false
+  lose.onclick = () => { lives = lives ? lives-1 : 3; render() }
+  pause.onclick = () => { paused = !paused; render() }
+}).catch(() => { line.textContent = 'Could not load the sample images. Try downloading the demo again.' })
+art.onchange = async () => {
+  const file = art.files[0]
+  if (!file) return
+  let url
+  try {
+    if (file.size > 1024*1024) throw Error()
+    const header = new DataView(await file.slice(0,24).arrayBuffer())
+    if (header.getUint32(0)!==0x89504e47 || header.getUint32(4)!==0x0d0a1a0a) throw Error()
+    const w=header.getUint32(16), h=header.getUint32(20)
+    const square=w===h
+    if (![1,2,4,8].some(n => w===n*(square?7:141) && h===n*(square?7:11))) throw Error()
+    const img = new Image()
+    url = URL.createObjectURL(new Blob([file],{type:'image/png'}))
+    img.src = url
+    await img.decode()
+    if (square) stamp = img
+    else divider = img
+    render()
+    $('note').textContent = (square?'Stamp':'Divider')+' updated locally. Reload to reset.'
+  } catch {
+    $('note').textContent = 'Choose a stamp or divider PNG from Pixel Sprig under 1 MB. Your previous design is still here.'
+  } finally {
+    if (url) URL.revokeObjectURL(url)
+    art.value = ''
+  }
+}
+</script>
+</html>
