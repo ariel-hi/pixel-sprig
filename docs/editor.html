@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Pixel Sprig · Offline divider maker</title>
+<style>
+:root {--ink:#27133f;--green:#6231c9;--violet:#6d35df;--bg:#f2ebff;--coral:#ff987f;--lime:#d9ff65;--muted:#655676;--pink:#ffd4e9;--control:#9381aa;--display:ui-rounded,'Trebuchet MS',system-ui,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{font:16px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg);margin:0;padding:clamp(12px,3vw,38px)}
+.eyebrow{font-weight:bold;text-transform:uppercase;color:var(--green);font-size:.83rem;letter-spacing:.12em}
+footer{max-width:1000px;margin:32px auto 0}
+a{color:var(--green)}
+#offline-copy{min-height:1.6em;font-weight:600}
+/* SPDX-License-Identifier: 0BSD */
+.px,.px-learn {max-width:1000px;margin:0 auto}
+.px header .eyebrow {margin:0 0 3px}
+.px h1,.px h2,.px legend,.px button,.px label,.px-files a,.px-learn h2 {font-family:var(--display);letter-spacing:normal}
+.px h1 {font-size:clamp(2.05rem,5vw,3.5rem);line-height:1.04;margin:0 0 8px}
+.px header>p:last-child {margin:0 0 18px}
+/* Keep the instructions below the fold while the drawing controls load. */
+@media (scripting:enabled) {
+  .px:has(#px-editor[hidden])::after {content:"Loading the grid…";display:block;min-height:560px;color:var(--muted)}
+}
+#px-editor {display:grid;grid-template-columns:4fr 5fr;gap:22px;align-items:start}
+.px-pad,.px-result {min-width:0;background:white;border:3px solid var(--ink);border-radius:20px;padding:clamp(14px,2.3vw,24px);box-shadow:5px 5px var(--ink)}
+.px-pad {background:var(--pink)}
+.px-title,.px-files {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.px h2,.px-learn h2 {font-size:clamp(1.3rem,2.6vw,1.7rem);line-height:1.15;margin:0}
+.px button,.px label,.px-files a {cursor:pointer;font-size:1rem;color:var(--ink);font-weight:560;line-height:1.15;touch-action:manipulation}
+.px button,.px-files a,.px-choices span {border:2px solid var(--ink);border-radius:12px;background:white;padding:7px 10px;min-height:44px}
+.px button:disabled {background:transparent;color:var(--muted);border-color:var(--control);cursor:default}
+.px button:focus-visible,.px a:focus-visible,.px-choices input:focus-visible+span {outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 3px white;z-index:2}
+.px-choices {display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.px-choices button,.px-choices span {padding:5px 1px;font-size:clamp(.9rem,1.75vw,1rem)}
+.px-choices button:hover,#px-undo:enabled:hover {background:var(--lime)}
+#px-grid {display:grid;gap:2px;max-width:304px;margin:16px auto 0;border:3px solid var(--ink);background:var(--ink);padding:3px;border-radius:12px}
+#px-grid [role=row] {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+#px-grid button {position:relative;width:100%;display:block;min-width:0;min-height:0;aspect-ratio:1;padding:0;border:0;border-radius:3px}
+#px-grid button[aria-pressed=true] {background:var(--px-fill)}
+#px-grid button:focus-visible {outline:3px solid white;outline-offset:-5px;box-shadow:inset 0 0 0 7px var(--ink)}
+@media (hover:hover){#px-grid button:hover {box-shadow:inset 0 0 0 4px var(--ink)}}
+.px-hint,#px-output {color:var(--muted);font-size:.9rem;line-height:1.4;margin:12px 0 0}
+.px-title label {display:flex;align-items:center;gap:7px;min-height:40px}
+.px-title input {width:20px;height:20px;margin:0;accent-color:var(--violet)}
+.px-proof {border-radius:14px;border:2px solid var(--ink);overflow:hidden;margin-top:14px}
+.px-proof img {display:block;width:100%;height:auto;padding:clamp(15px,2vw,23px) 8px;background:white}
+.px-proof img+img {background:#111722}
+.px fieldset {padding:0;min-width:0;border:none;margin:16px 0 20px}
+.px legend {padding:0;font-size:1.1rem;font-weight:600}
+.px fieldset .px-choices {margin-top:6px}
+.px-choices label {position:relative}
+.px-choices input {position:absolute;opacity:0;width:1px;height:1px}
+.px-choices span {display:block;text-align:center;border-color:var(--control);padding:9px 0 6px}
+.px-choices span::before {content:"";display:block;border-radius:4px;margin:0 auto 5px;width:65%;height:12px;background:linear-gradient(to right,var(--p) 50%,var(--q) 50%)}
+.px-choices input:checked+span {background:var(--lime);border-color:var(--ink);box-shadow:2px 2px var(--ink)}
+.px-files a,#px-copy {text-decoration:none;display:flex;justify-content:center;align-items:center;flex:1 1 145px;min-height:48px;padding:8px 5px;box-shadow:2px 3px var(--ink);white-space:normal}
+.px-files a {background:var(--coral)}
+#px-copy {color:white;background:var(--ink)}
+.px-files a:hover,#px-copy:hover {color:white;background:var(--green)}
+#px-copy[data-copied=true] {color:var(--ink);background:var(--lime)}
+#px-games {margin-top:14px;background:var(--bg);border:2px solid var(--ink);border-radius:14px;padding:0 12px}
+#px-games summary {cursor:pointer;min-height:46px;padding:11px 0;font:600 1.1rem/1.35 var(--display)}
+#px-games summary:focus-visible,#px-scale:focus-visible {outline:3px solid var(--green);outline-offset:1px}
+#px-games[open] {padding-bottom:14px}
+#px-scale {min-height:44px;background:white;border:2px solid var(--ink);color:var(--ink);padding:5px 10px;border-radius:10px;font:inherit;margin:2px 0 12px 10px}
+#px-games a:not(:hover) {background:var(--lime)}
+#px-games a[hidden] {display:none}
+.px-instructions {margin:14px 0 8px;line-height:1.45}
+#px-markdown {display:block;background:var(--bg);padding:10px 12px;border-radius:8px;overflow-wrap:anywhere}
+.px-learn {margin-top:35px;line-height:1.6}
+.px-learn p {max-width:72ch}
+@media (max-width:760px){
+  #px-editor {grid-template-columns:1fr;gap:16px}
+  .px:has(#px-editor[hidden])::after {min-height:980px}
+  .px,.px-learn {max-width:530px}
+  #px-grid {max-width:244px;margin-top:10px}
+  .px-choices {margin-top:8px}
+  .px-hint {margin-top:9px;font-size:.84rem}
+  .px-proof {margin-top:5px}
+  .px-proof img {padding:12px 6px}
+  .px header>p:last-child {margin-bottom:12px;font-size:.95rem;line-height:1.4}
+}
+@media(max-width:380px){
+  .px-choices {gap:3px}
+  .px-choices button,.px-choices span {font-size:.85rem}
+  .px-pad,.px-result {padding:10px}
+}
+@media(forced-colors:active){
+  #px-grid button {border:1px solid ButtonText}
+  #px-grid button[aria-pressed=true]::before {content:"";display:block;margin:auto;width:60%;height:60%;background:ButtonText;forced-color-adjust:none}
+  .px-choices input:checked+span {outline:3px solid Highlight}
+}
+
+</style></head>
+<body><main><article class="px" id="pixel-sprig">
+    <header>
+      <p class="eyebrow">Pixel Sprig</p>
+      <h1>Pixel art divider maker</h1>
+      <p>Draw a tiny stamp for a GitHub README, game menu or personal site.</p>
+    </header>
+    <div id="px-editor" hidden>
+      <section class="px-pad" aria-labelledby="px-draw">
+        <div class="px-title"><h2 id="px-draw">Draw your stamp</h2><button type="button" id="px-undo" title="Undo the last drawing change" disabled>Undo</button></div>
+        <div class="px-choices" role="group" aria-label="Starting shapes"><button type="button" data-px-stamp="Sprout">Sprout</button><button type="button" data-px-stamp="Heart">Heart</button><button type="button" data-px-stamp="Cat">Cat</button><button type="button" data-px-stamp="Blank">Blank</button></div>
+        <div id="px-grid" role="grid" aria-label="Stamp, seven by seven" aria-describedby="px-help"></div>
+        <p class="px-hint" id="px-help">Tap a square to flip it. On a keyboard, move with the arrow keys and press Space.</p>
+      </section>
+      <section class="px-result" aria-labelledby="px-line">
+        <div class="px-title"><h2 id="px-line">Your divider</h2><label><input type="checkbox" id="px-repeat" checked> Repeat</label></div>
+        <div class="px-proof"><img alt="Divider on white" width="1128" height="88"><img alt="Divider on dark gray" width="1128" height="88"></div>
+        <fieldset><legend>Color pair</legend>
+          <div class="px-choices"><label><input type="radio" name="px-ink" value="Iris" checked><span style="--p:#8654ef;--q:#ef657f">Iris</span></label><label><input type="radio" name="px-ink" value="Sea" ><span style="--p:#078d95;--q:#5292ed">Sea</span></label><label><input type="radio" name="px-ink" value="Citrus" ><span style="--p:#e46037;--q:#88a82b">Citrus</span></label><label><input type="radio" name="px-ink" value="Slate" ><span style="--p:#748298;--q:#97a5b9">Slate</span></label></div>
+        </fieldset>
+        <div class="px-files">
+          <a id="px-file" download="pixel-divider.svg">Download SVG</a>
+          <button type="button" class="copy" id="px-copy" data-pixel-copy>Copy Markdown</button>
+        </div>
+        <p id="px-output"></p>
+        <details id="px-games">
+          <summary>PNG for games</summary>
+          <label for="px-scale">Pixel scale</label>
+          <select id="px-scale"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select>
+          <div class="px-files">
+            <a id="px-stamp" download="pixel-stamp.png" hidden></a>
+            <a id="px-png" download="pixel-divider.png" hidden></a>
+          </div>
+          <p class="px-hint" id="px-hint" role="status"></p>
+        </details>
+        <p class="px-instructions">For Markdown, save <strong>pixel-divider.svg</strong> next to <strong>README.md</strong>. Paste this line between two paragraphs, with a blank line on each side.</p>
+        <code id="px-markdown">![](./pixel-divider.svg)</code>
+      </section>
+    </div>
+    <noscript><p>Enable JavaScript to draw on the grid and save your images.</p></noscript>
+  </article></main>
+<footer>
+<p id="offline-copy" role="status"></p>
+<p>This offline edition keeps the drawing in memory. Save your SVG or PNG before reloading. Use the artwork freely.</p>
+<p><a href="https://ariel-hi.github.io/pixel-sprig/editor.html" download="pixel-sprig.html">Save the offline editor</a> · Pixel Sprig by Ariel from CopySprig · <a href="https://copysprig.com/pixel-divider/">CopySprig editor and guide</a></p>
+</footer>
+<script>
+'use strict';
+// SPDX-License-Identifier: 0BSD
+// Seven rows, high bit at the left. Neither SVG markup nor colors come from user text.
+const stamps = {
+  Sprout: [0b0000011,0b0000111,0b1100110,0b1111000,0b0111000,0b0001000,0b0011100],
+  Heart:  [0b0110110,0b1111111,0b1111111,0b1111111,0b0111110,0b0011100,0b0001000],
+  Cat:    [0b1000001,0b1100011,0b1111111,0b1011101,0b1111111,0b0110110,0b0000000],
+  Blank:  [0,0,0,0,0,0,0]
+};
+const palettes = {
+  Iris: ['#8654ef','#ef657f'],
+  Sea: ['#078d95','#5292ed'],
+  Citrus: ['#e46037','#88a82b'],
+  Slate: ['#748298','#97a5b9']
+};
+const markdown='![](./pixel-divider.svg)';
+function geometry(rows,ink,repeat){
+  if(!Array.isArray(rows)||rows.length!==7||!Array.from(rows).every(r=>Number.isInteger(r)&&r>=0&&r<128)||
+    typeof ink!=='string'||!Object.hasOwn(palettes,ink)||typeof repeat!=='boolean')throw new TypeError('Invalid pixel settings');
+  const [main,accent]=palettes[ink];
+  const pixels=[],details=[];
+  const bar=(x,y,w=1,h=1)=>[x,y,w,h];
+  const centers=rows.some(Boolean)?repeat?[22,70,118]:[70]:[];
+  for(const cx of centers) {
+    for(let y=0;y<7;y++) {
+      let x=0;
+      while(x<7) {
+        if(!(rows[y] & (64>>x))) {x++;continue;}
+        const from=x++;
+        while(x<7 && (rows[y]&(64>>x)))x++;
+        pixels.push(bar(cx-3+from,2+y,x-from));
+      }
+    }
+  }
+  // Mirror a stepped line, with a diamond between each pair of stamps.
+  for(const mirror of [false,true]){
+    const draw=(layer,x,y,w=1,h=1)=>layer.push(bar(mirror?141-x-w:x,y,w,h));
+    draw(details,0,5,2);draw(details,4,5);draw(pixels,7,5,8);
+    if(centers.length===3){
+      draw(details,16,4);draw(details,16,6);
+      draw(details,28,4);draw(details,28,6);
+    }else draw(pixels,15,5,15);
+    draw(pixels,30,5,9);
+    draw(details,41,5);draw(details,45,4,3,3);
+    draw(details,46,3);draw(details,46,7);draw(details,44,5);draw(details,48,5);
+    draw(details,51,5);draw(pixels,54,5,9);
+    if(centers.length){draw(details,64,4);draw(details,64,6);}
+  }
+  if(!centers.length)pixels.push(bar(63,5,15));
+  return {main,accent,pixels,details};
+}
+
+function divider(rows,ink='Iris',repeat=true){
+  const {main,accent,pixels,details}=geometry(rows,ink,repeat);
+  const path=([x,y,w,h])=>'M'+x+' '+y+'h'+w+'v'+h+'h-'+w+'z';
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="1128" height="88" viewBox="0 0 141 11" shape-rendering="crispEdges">\n'+
+    '  <path fill="'+main+'" d="'+pixels.map(path).join('')+'"/>\n'+
+    '  <path fill="'+accent+'" d="'+details.map(path).join('')+'"/>\n</svg>\n';
+}
+
+// Draw integer rectangles on transparent canvases, including at native resolution.
+function gameAssets(rows,ink,repeat,scale,makeCanvas){
+  if(![1,2,4,8].includes(scale))throw new RangeError('Invalid scale');
+  const {main,accent,pixels,details}=geometry(rows,ink,repeat);
+  function render(stamp){
+    const canvas=makeCanvas();
+    canvas.width=(stamp?7:141)*scale;
+    canvas.height=(stamp?7:11)*scale;
+    const ctx=canvas.getContext('2d');
+    const draw=(x,y,w,h)=>ctx.fillRect(x*scale,y*scale,w*scale,h*scale);
+    ctx.fillStyle=main;
+    if(stamp){
+      // Only the center stamp can intersect this box, even in repeat mode.
+      for(const [x,y,w,h] of pixels)if(x>=67&&x<74)draw(x-67,y-2,w,h);
+    }else{
+      for(const rect of pixels)draw(...rect);
+      ctx.fillStyle=accent;
+      for(const rect of details)draw(...rect);
+    }
+    const url=canvas.toDataURL('image/png');
+    if(!url.startsWith('data:image/png;base64,'))throw new Error('PNG export unavailable');
+    return {url,size:canvas.width+' × '+canvas.height};
+  }
+  return {line:render(false),stamp:rows.some(Boolean)?render(true):null};
+}
+
+// SPDX-License-Identifier: 0BSD
+
+function mount(copyLine){
+  const get=id=>document.getElementById('px-'+id);
+  const panel=get('editor'),grid=get('grid'),file=get('file'),repeat=get('repeat');
+  const copy=get('copy'),undo=get('undo'),note=get('output');
+  const games=get('games'),scale=get('scale'),line=get('png'),stamp=get('stamp');
+  function updateGames(){
+    if(!games.open)return;
+    const ink=panel.querySelector('input[name="px-ink"]:checked').value;
+    for(const link of [line,stamp])link.removeAttribute('href');
+    try{
+      const assets=gameAssets(rows,ink,repeat.checked,Number(scale.value),()=>document.createElement('canvas'));
+      line.textContent='Divider · '+assets.line.size;
+      line.href=assets.line.url;
+      stamp.hidden=!assets.stamp;
+      if(assets.stamp){
+        stamp.textContent='Stamp · '+assets.stamp.size;
+        stamp.href=assets.stamp.url;
+      }
+      line.hidden=false;
+      get('hint').textContent=assets.stamp?'The stamp uses the first color. Both PNGs have transparent backgrounds.':'Draw a pixel to unlock the stamp. You can still save the divider.';
+    }catch{
+      line.hidden=stamp.hidden=true;
+      get('hint').textContent='PNG export is unavailable here. You can still use Download SVG.';
+    }
+  }
+  games.addEventListener('toggle',updateGames);
+  const previews=panel.querySelectorAll('.px-proof img');
+  const history=[],cells=[];
+  let rows=stamps.Sprout.slice(),objectUrl;
+  const selectCell=(i,focus)=>{
+    for(const cell of cells)cell.tabIndex=-1;
+    cells[i].tabIndex=0;
+    if(focus)cells[i].focus();
+  };
+  function paint(){
+    const ink=panel.querySelector('input[name="px-ink"]:checked').value;
+    grid.style.setProperty('--px-fill',palettes[ink][0]);
+    cells.forEach((cell,i)=>cell.setAttribute('aria-pressed',String(Boolean(rows[Math.floor(i/7)]&(64>>(i%7))))));
+    repeat.disabled=!rows.some(Boolean);
+    undo.disabled=!history.length;
+    const fileData=divider(rows,ink,repeat.checked);
+    const blob=new Blob([fileData],{type:'image/svg+xml'});
+    const previous=objectUrl;
+    objectUrl=URL.createObjectURL(blob);
+    for(const img of previews)img.src=objectUrl;
+    file.href=objectUrl;
+    if(previous)URL.revokeObjectURL(previous);
+    const message=repeat.disabled?'Blank stamp. Draw a pixel to add it to the line.':'Transparent SVG · '+blob.size.toLocaleString('en-US')+' bytes';
+    if(note.textContent!==message)note.textContent=message;
+    updateGames();
+  }
+  function change(next){
+    if(next.every((v,i)=>v===rows[i]))return;
+    history.push(rows);
+    if(history.length>100)history.shift();
+    rows=next;
+    paint();
+  }
+  for(let y=0;y<7;y++){
+    const row=document.createElement('div');
+    row.setAttribute('role','row');
+    for(let x=0;x<7;x++){
+      const cell=document.createElement('div'),button=document.createElement('button');
+      const i=7*y+x;
+      cell.setAttribute('role','gridcell');
+      button.type='button';
+      button.tabIndex=i===0?0:-1;
+      button.setAttribute('aria-label','Row '+(y+1)+', column '+(x+1));
+      button.addEventListener('click',()=>{
+        selectCell(i,false);
+        const next=rows.slice();
+        next[y]^=64>>x;
+        change(next);
+      });
+      button.addEventListener('keydown',event=>{
+        const moves={ArrowLeft:x?i-1:i,ArrowRight:x<6?i+1:i,ArrowUp:y?i-7:i,ArrowDown:y<6?i+7:i,Home:i-x,End:i-x+6};
+        if(!Object.hasOwn(moves,event.key))return;
+        event.preventDefault();
+        selectCell(moves[event.key],true);
+      });
+      cells.push(button);
+      cell.append(button);
+      row.append(cell);
+    }
+    grid.append(row);
+  }
+  for(const button of panel.querySelectorAll('[data-px-stamp]')){
+    button.addEventListener('click',()=>change(stamps[button.dataset.pxStamp].slice()));
+  }
+  undo.addEventListener('click',()=>{
+    if(!history.length)return;
+    rows=history.pop();
+    paint();
+    if(undo.disabled)cells.find(cell=>cell.tabIndex===0).focus({preventScroll:true});
+  });
+  panel.addEventListener('change',paint);
+  copy.addEventListener('click',()=>copyLine(markdown,copy));
+  window.addEventListener('pageshow',paint);
+  paint();
+  panel.hidden=false;
+}
+
+mount(async (text,button)=>{
+  const status=document.getElementById('offline-copy');
+  try {
+    await navigator.clipboard.writeText(text);
+    status.textContent='Markdown copied. Put the SVG beside your README.';
+  } catch {
+    const range=document.createRange();
+    range.selectNodeContents(document.getElementById('px-markdown'));
+    const selection=window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    status.textContent='Select the Markdown line and use the copy command on your device.';
+  }
+  status.scrollIntoView({block:'nearest'});
+});
+</script></body></html>

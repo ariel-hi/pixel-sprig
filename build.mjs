@@ -47,6 +47,9 @@ mount(async (text,button)=>{
 });
 </script></body></html>\n`;
 save('pixel-sprig.html',html);
+save('docs/editor.html',html
+  .replace('<title>', '<meta name="robots" content="noindex"><title>')
+  .replace('Pixel Sprig by Ariel', '<a href="https://ariel-hi.github.io/pixel-sprig/editor.html" download="pixel-sprig.html">Save the offline editor</a> · Pixel Sprig by Ariel'));
 save('pixel-divider.svg',divider(stamps.Sprout));
 save('heart.svg',divider(stamps.Heart,'Sea',false));
 const png=file=>'data:image/png;base64,'+readFileSync(new URL(file,import.meta.url)).toString('base64');

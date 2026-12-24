@@ -4,7 +4,7 @@ Draw a tiny stamp on a 7×7 grid and turn it into a transparent SVG divider. Thi
 
 ![](./pixel-divider.svg)
 
-[Try the life counter](https://ariel-hi.github.io/pixel-sprig/) · [Draw on CopySprig](https://copysprig.com/pixel-divider/) · [Download the offline editor](https://github.com/ariel-hi/pixel-sprig/releases/download/v1.1.0/pixel-sprig.html)
+[Open the pixel editor](https://ariel-hi.github.io/pixel-sprig/editor.html) · [Try the life counter](https://ariel-hi.github.io/pixel-sprig/) · [Draw on CopySprig](https://copysprig.com/pixel-divider/) · [Download the offline editor](https://github.com/ariel-hi/pixel-sprig/releases/download/v1.1.0/pixel-sprig.html)
 
 I’m Ariel from CopySprig. The same seven-by-seven grid can give you a row of purple sprouts or a single teal heart. Try the two settings below to compare them on light and dark backgrounds.
 

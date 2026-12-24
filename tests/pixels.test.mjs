@@ -105,3 +105,15 @@ test('the portable life counter embeds the published PNGs and has no remote scri
   assert.doesNotMatch(page,/<script [^>]*src=|fetch\(|XMLHttpRequest|sendBeacon|localStorage|\u2014/);
   assert.match(page,/download="three-lives.html" href="index.html"/);
 });
+
+test('the hosted editor contains the complete offline tool and no external dependencies', async()=>{
+  const {readFile}=await import('node:fs/promises');
+  const get=file=>readFile(new URL('../'+file,import.meta.url),'utf8');
+  const live=await get('docs/editor.html');
+  const offline=await get('pixel-sprig.html');
+  assert.equal(live.replace('<meta name="robots" content="noindex">','').replace('<a href="https://ariel-hi.github.io/pixel-sprig/editor.html" download="pixel-sprig.html">Save the offline editor</a> · ',''),offline);
+  assert.match(live,/download="pixel-sprig.html"/);
+  assert.match(live,/name="robots" content="noindex"/);
+  assert.doesNotMatch(live,/<link\b|\ssrc=|@import\b|\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|\bimport\s*\(/i);
+  assert.ok((await get('README.md')).includes('https://ariel-hi.github.io/pixel-sprig/editor.html'));
+});
