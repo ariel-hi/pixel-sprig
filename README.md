@@ -47,6 +47,12 @@ I used **Heart** with **Iris** and **Repeat** on for both of these images. Open 
 
 For a smaller counter, save at 1×. Place one stamp for each life left. The stamp uses the first color in the pair. Turn off **Repeat** if you want a single heart in the middle of the divider.
 
+### Try a three-life counter in Canvas
+
+[Download the project ZIP](https://github.com/ariel-hi/pixel-sprig/archive/refs/heads/main.zip), extract it and open [life-counter.html](./life-counter.html) in your browser. Press **Lose a life** three times, then **Play again**. I used one stamp for all three slots. The loop in `render()` fades the empty slots and the status line gives the same count in words.
+
+To change the artwork, [draw a new stamp on CopySprig](https://copysprig.com/pixel-divider/). Save both PNGs at **4×** as `heart-stamp.png` and `heart-divider.png` beside the example, replacing the originals. Reload to see both changes. The example runs offline.
+
 ## Run it locally
 
 Open `pixel-sprig.html` in a modern browser. It works without a connection or an install. The drawing lives in memory. Save before reloading. The editor makes the vector divider using two SVG paths and offers a plain Markdown line if clipboard access is unavailable.

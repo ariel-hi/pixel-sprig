@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three lives | Pixel Sprig</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; background: #19152d; color: #fff8e7; font: 1rem/1.5 system-ui, sans-serif }
+  main { margin: 8vh auto; padding: 1rem; text-align: center; max-width: 610px }
+  h1 { font: bold clamp(2rem, 9vw, 3rem) monospace; margin: .5em auto }
+  small { font: bold .875rem monospace; letter-spacing: .16em; color: #c3f8d2 }
+  canvas { display: block; max-width: 100%; height: auto; margin: 1rem auto; image-rendering: pixelated }
+  button { padding: .8rem 1rem; border: 0; box-shadow: 0 4px #699777; background: #c3f8d2; color: #19152d; cursor: pointer; font: bold 1rem monospace }
+  button:active { transform: translateY(3px); box-shadow: none }
+  button:focus-visible, a:focus-visible { outline: 3px solid white; outline-offset: 6px }
+  a { color: #d4c5ff; text-underline-offset: .25em }
+  footer { margin-top: 3rem }
+</style>
+<main>
+  <small>PIXEL SPRIG / 01</small>
+  <h1>Moonlit garden</h1>
+  <canvas width="564" height="100" aria-hidden="true"></canvas>
+  <p role="status">Loading hearts...</p>
+  <button disabled>Lose a life</button>
+  <footer><a href="https://copysprig.com/pixel-divider/">Draw your own hearts on CopySprig</a></footer>
+</main>
+<script>
+  const ctx = document.querySelector('canvas').getContext('2d')
+  const statusLine = document.querySelector('[role="status"]')
+  const button = document.querySelector('button')
+  const heart = new Image()
+  const line = new Image()
+  heart.src = 'heart-stamp.png'
+  line.src = 'heart-divider.png'
+  let lives = 3
+
+  function render() {
+    ctx.clearRect(0, 0, 564, 100)
+    ctx.drawImage(line, 0, 0)
+    for (let i = 0; i < 3; i++) {
+      ctx.globalAlpha = i < lives ? 1 : 0.22
+      ctx.drawImage(heart, 224 + i * 44, 68)
+    }
+    ctx.globalAlpha = 1
+    statusLine.textContent = lives === 0 ? 'Game over' :
+      lives === 1 ? '1 life left' : lives + ' lives left'
+    button.textContent = lives ? 'Lose a life' : 'Play again'
+  }
+
+  Promise.all([heart.decode(), line.decode()]).then(() => {
+    render()
+    button.disabled = false
+    button.onclick = () => {
+      lives = lives ? lives - 1 : 3
+      render()
+    }
+  }).catch(() => {
+    statusLine.textContent = 'Keep heart-stamp.png and heart-divider.png beside this HTML file.'
+  })
+</script>
+</html>
