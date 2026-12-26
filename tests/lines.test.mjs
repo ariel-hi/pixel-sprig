@@ -34,3 +34,17 @@ test('each gallery preview links the same stamp, palette and repeat count in the
   }
   assert.deepEqual([...files].sort(),readdirSync(dir).filter(f=>f.endsWith('.svg')).sort());
 });
+
+test('both robot links match the sample SVG and differ at just one square',()=>{
+  const readme=readFileSync(new URL('../README.md',import.meta.url),'utf8');
+  const links=[...readme.matchAll(/#stamp=citrus-three-([0-9a-f]{14})/g)];
+  const rows=links.map(m=>m[1].match(/../g).map(pair=>parseInt(pair,16)));
+  assert.equal(rows.length,3);
+  assert.deepEqual(rows[0],rows[1]);
+  const svg=readFileSync(new URL('../three-robots.svg',import.meta.url),'utf8').replaceAll('\r\n','\n');
+  assert.equal(svg,divider(rows[0],'Citrus',true));
+  const answer=rows[0].slice();
+  assert.equal(answer[3]&16,16);
+  answer[3]^=16;
+  assert.deepEqual(rows[2],answer);
+});

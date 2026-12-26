@@ -22,6 +22,21 @@ I’m Ariel from CopySprig. The same seven-by-seven grid can give you a row of p
 
 Leave a blank line on each side. This version uses a public SVG hosted by GitHub. If you prefer to keep the image with your project, [save a local copy](#add-a-line-to-your-readme).
 
+## Give three robots a second eye
+
+I used one 7×7 stamp to draw three winking robots. Can you give each one a second eye by erasing a single square?
+
+[![Three orange robots with one open eye each, separated by green sparks. Open the drawing in CopySprig.](./three-robots.svg)](https://copysprig.com/pixel-divider/#stamp=citrus-three-081c3e3a7f5d14)
+
+[Try the puzzle on CopySprig](https://copysprig.com/pixel-divider/#stamp=citrus-three-081c3e3a7f5d14). Click a square or use the arrow keys and Space. To pass it on, change one pixel, choose **Copy edit link** under the grid and send the link to a friend. They get their own copy.
+
+<details>
+<summary>Show the answer</summary>
+
+Erase the third square from the left in row four. The same seven rows draw all three robots, so a single change opens the three missing eyes. [Check the finished drawing](https://copysprig.com/pixel-divider/#stamp=citrus-three-081c3e2a7f5d14).
+
+</details>
+
 ## Plant six sprouts in a ring
 
 In [MakeCode Arcade](https://arcade.makecode.com/), choose **Import**, then **Import URL**. Paste `https://github.com/ariel-hi/pixel-sprig` and start the simulator.
