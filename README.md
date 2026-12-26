@@ -4,13 +4,15 @@ Draw a tiny stamp on a 7×7 grid and turn it into a transparent SVG divider. Thi
 
 ![](./pixel-divider.svg)
 
-[Open the pixel editor](https://ariel-hi.github.io/pixel-sprig/editor.html) · [Try the life counter](https://ariel-hi.github.io/pixel-sprig/) · [Draw on CopySprig](https://copysprig.com/pixel-divider/) · [Download the offline editor](https://github.com/ariel-hi/pixel-sprig/releases/download/v1.1.0/pixel-sprig.html)
+[Open the pixel editor](https://ariel-hi.github.io/pixel-sprig/editor.html) · [Try the life counter](https://ariel-hi.github.io/pixel-sprig/) · [Draw on CopySprig](https://copysprig.com/pixel-divider/) · [Download the offline editor](https://github.com/ariel-hi/pixel-sprig/releases/download/v1.2.0/pixel-sprig.html)
 
 I’m Ariel from CopySprig. The same seven-by-seven grid can give you a row of purple sprouts or a single teal heart. Try the two settings below to compare them on light and dark backgrounds.
 
 ![Two Pixel Sprig editor views show the same seven-by-seven grid size. One divider repeats a purple sprout three times. The other centers one teal heart.](./pixel-sprig.jpg)
 
 ## Plant six sprouts in a ring
+
+In [MakeCode Arcade](https://arcade.makecode.com/), choose **Import**, then **Import URL**. Paste `https://github.com/ariel-hi/pixel-sprig` and start the simulator.
 
 Move the white sprout with the arrows in MakeCode Arcade. Press **A**, then move again to reveal a purple sprout. Can you close a ring of six without overlapping any leaves? Press **B** to clear the garden.
 
@@ -77,7 +79,7 @@ To rebuild and check the included outputs, use Node.js 22 or newer from this dir
 
 ```sh
 node build.mjs
-node --test tests/pixels.test.mjs
+node --test tests/*.test.mjs
 ```
 
 The source for the drawing grid and PNG and SVG exports is shared with [CopySprig](https://copysprig.com/pixel-divider/). This offline edition uses system fonts and has no analytics. Source and sample designs are available under [0BSD](LICENSE). Credit is optional.
