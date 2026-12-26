@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: 0BSD
-import {readFileSync,writeFileSync} from 'node:fs';
+import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {editor} from './src/pixel-layout.mjs';
-import {stamps,divider,arcadeCode} from './src/pixel-divider.mjs';
+import {stamps,palettes,divider,arcadeCode} from './src/pixel-divider.mjs';
 
 const read=file=>readFileSync(new URL(file,import.meta.url),'utf8').replaceAll('\r\n','\n');
 const save=(file,s)=>writeFileSync(new URL(file,import.meta.url),s);
@@ -56,6 +56,11 @@ save('docs/editor.html',html
   .replace('Pixel Sprig by Ariel', '<a href="https://ariel-hi.github.io/pixel-sprig/editor.html" download="pixel-sprig.html">Save the offline editor</a> · Pixel Sprig by Ariel'));
 save('pixel-divider.svg',divider(stamps.Sprout));
 save('heart.svg',divider(stamps.Heart,'Sea',false));
+mkdirSync(new URL('lines/',import.meta.url),{recursive:true});
+for(const name of ['Sprout','Heart','Cat'])for(const ink of Object.keys(palettes))for(const repeat of [false,true]){
+  const slug=(name+'-'+ink+(repeat?'-three':'-one')).toLowerCase();
+  save('lines/'+slug+'.svg',divider(stamps[name],ink,repeat));
+}
 const png=file=>'data:image/png;base64,'+readFileSync(new URL(file,import.meta.url)).toString('base64');
 save('docs/index.html',read('src/three-lives.html').replace('heart-stamp.png',png('heart-stamp.png')).replace('heart-divider.png',png('heart-divider.png')));
 const sample=arcadeCode(stamps.Sprout,'Iris');
