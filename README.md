@@ -88,6 +88,12 @@ I used **Heart** with **Iris** and **Repeat** on for both of these images. Open 
 
 For a smaller counter, save at 1×. Place one stamp for each life left. The stamp uses the first color in the pair. Turn off **Repeat** if you want a single heart in the middle of the divider.
 
+### Test a transparent hit area in Phaser 4
+
+[Try The coin you can’t click](https://ariel-hi.github.io/pixel-sprig/phaser/). I placed a coin in the notch of the heart. Click the coin once in **Rectangle** mode and again in **Visible pixels** mode. The difference comes from the hit test on the PNG above the coin.
+
+Switch to the teal cat or try your own stamp. Keep at least three squares empty for the coins. [Read the scene code](docs/phaser/pocket.js) or serve the [example folder](docs/phaser) locally. The example includes [Phaser 4.3.0 under MIT](docs/phaser/PHASER-LICENSE.txt).
+
 ### Try a three-life counter in Canvas
 
 [Play the demo](https://ariel-hi.github.io/pixel-sprig/). Lose one life, pause, then try a new stamp or divider from **PNG for games**. Resume with two lives left. Your images stay in your browser. **Save offline demo** gives you a single HTML file with the original hearts included.

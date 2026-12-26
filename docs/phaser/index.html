@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'">
+<title>The coin you can’t click | Phaser 4 hit areas with Pixel Sprig</title>
+<meta name="description" content="See which object gets the click when a transparent PNG sits above a coin in Phaser 4. Compare rectangle and pixel-perfect input, then test your own stamp locally.">
+<link rel="icon" href="heart.png">
+<link rel="stylesheet" href="board.css">
+<script defer src="phaser-4.3.0.min.js"></script>
+<script defer src="pocket.js"></script>
+</head>
+<body>
+<header><a href="https://github.com/ariel-hi/pixel-sprig"><img src="heart.png" alt="" width="24" height="24"> Pixel Sprig</a><a href="#code">See the code ↓</a></header>
+<main>
+<section class="lesson" aria-labelledby="question">
+<div class="intro">
+<p class="label">Phaser 4.3 · Pointer input</p>
+<h1 id="question">The coin you <em>can’t click.</em></h1>
+<p class="lead">Tap the gold coin in the notch of the heart. Switch to <b>Visible pixels</b> and try the same spot.</p>
+<div class="switch" role="group" aria-label="Hit area">
+<button id="box" aria-pressed="true" disabled>Rectangle</button>
+<button id="alpha" aria-pressed="false" disabled>Visible pixels</button>
+</div>
+<p class="keyboard">Keyboard? Tab to the board. Use ← and → to pick a coin, then Space to try it.</p>
+</div>
+<div class="console">
+<div class="rail"><span id="mode">Rectangle</span><span id="score">0 / 3 coins</span></div>
+<div id="board" tabindex="0" role="group" aria-label="Coin board. Left and right select a coin. Space tries to collect it." aria-describedby="feedback"></div>
+<div class="readout"><p id="feedback" role="status">Loading the board…</p><button id="reset" disabled>Reset</button></div>
+</div>
+</section>
+<noscript>Enable JavaScript for the board. The code and explanation below work without it.</noscript>
+<article id="code">
+<p class="label">01 / Two layers</p>
+<h2>What got the click?</h2>
+<p>I put three coins underneath a transparent PNG. You can see all three through the gaps. With <code>setInteractive()</code>, the image catches clicks anywhere in its rectangle, including those gaps.</p>
+<p>For the second setting I changed just the hit test. Phaser checks the image at the pointer position. A completely transparent pixel lets the coin underneath take the click. An opaque pixel still belongs to the heart.</p>
+<pre tabindex="0" aria-label="Phaser code example"><code><span>// In preload()</span>
+this.load.image('heart', 'heart.png')
+
+<span>// In create(), after adding your coins</span>
+this.input.setTopOnly(true)
+const heart = this.add.image(0, 0, 'heart')
+  .setOrigin(0)
+  .setDisplaySize(350, 350)
+
+heart.setInteractive({
+  pixelPerfect: true,
+  alphaTolerance: 1
+})</code></pre>
+<p>Try the last call as <code>heart.setInteractive()</code> instead, then restart the scene. Keep the coin objects interactive and below the heart. In <a href="pocket.js">the full example</a>, I switch between two images that use the same texture. Only one is visible and listening at a time.</p>
+<p>At a threshold of 1, even a faint, partly transparent edge can catch a click. The sample uses only 0 and 255. Pixel checks cost a texture lookup, so I’d use a simple shape if the gaps don’t matter. This changes pointer input. Physics bodies are separate.</p>
+<div class="swap">
+<p class="label">02 / Try another shape</p>
+<h2>Where could a coin hide?</h2>
+<p>Try a second stamp. The board moves the coins into three of the cat’s empty squares.</p>
+<div class="actions"><button id="cat" disabled>Try the teal cat</button><button id="heart" disabled>Restore heart</button></div>
+<p><a href="https://copysprig.com/pixel-divider/#line=cat-sea-one" target="_blank" rel="noopener">Open the teal cat in CopySprig ↗</a>. Leave at least three squares empty. Under <b>PNG for games</b>, choose <b>4×</b> and save the <b>Stamp · 28 × 28</b> PNG. Bring it back here.</p>
+<label for="png">Test a stamp on this device</label>
+<input type="file" id="png" accept="image/png" disabled>
+<p id="hint" role="status">Use a 7, 14, 28 or 56 px square stamp. The file stays in this tab.</p>
+<a href="#question">Back to the board ↑</a>
+</div>
+<p class="label">03 / Source</p>
+<h2>Run the experiment locally</h2>
+<p>Save <a href="https://github.com/ariel-hi/pixel-sprig/tree/main/docs/phaser">the seven files in this folder</a>. From that folder run <code>python -m http.server 8000 --bind 127.0.0.1</code> and open <code>http://127.0.0.1:8000/</code>. Phaser and both stamps are included.</p>
+<p>See <a href="https://docs.phaser.io/phaser/concepts/input">Phaser’s input guide</a> and the <a href="heart.png" download>original PNG</a>. I used the Iris heart from Pixel Sprig at 4×. Its 7 × 7 design becomes a 28 × 28 image.</p>
+</article>
+</main>
+<footer><span>Ariel from CopySprig · Made with AI assistance</span><span><a href="https://github.com/ariel-hi/pixel-sprig/blob/main/LICENSE">Example · 0BSD</a> · <a href="PHASER-LICENSE.txt">Phaser · MIT</a></span></footer>
+</body></html>
