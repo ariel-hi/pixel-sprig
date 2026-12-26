@@ -19,3 +19,18 @@ test('all 24 public README images are unique static exports from the editor',()=
   assert.equal(unique.size,24);
   assert.deepEqual(readdirSync(dir).filter(f=>f.endsWith('.svg')).sort(),expected.sort());
 });
+
+test('each gallery preview links the same stamp, palette and repeat count in the editor and on GitHub',()=>{
+  const dir=new URL('../lines/',import.meta.url);
+  const page=readFileSync(new URL('README.md',dir),'utf8');
+  const parts=page.split(/^### /m).slice(1);
+  assert.equal(parts.length,24);
+  const files=new Set();
+  for(const section of parts){
+    const file=section.match(/!\[\]\(\.\/([a-z-]+)\.svg\)/)[1];
+    assert.ok(section.includes('https://copysprig.com/pixel-divider/#line='+file+')'));
+    assert.ok(section.includes('![](https://raw.githubusercontent.com/ariel-hi/pixel-sprig/f1ac3d362dde3672925d543687afa277958cd9a8/lines/'+file+'.svg)'));
+    files.add(file+'.svg');
+  }
+  assert.deepEqual([...files].sort(),readdirSync(dir).filter(f=>f.endsWith('.svg')).sort());
+});

@@ -10,6 +10,18 @@ I’m Ariel from CopySprig. The same seven-by-seven grid can give you a row of p
 
 ![Two Pixel Sprig editor views show the same seven-by-seven grid size. One divider repeats a purple sprout three times. The other centers one teal heart.](./pixel-sprig.jpg)
 
+## Paste a divider straight into a GitHub README
+
+[Browse all 24 dividers](lines/README.md) · [Edit this teal cat on CopySprig](https://copysprig.com/pixel-divider/#line=cat-sea-one)
+
+![](lines/cat-sea-one.svg)
+
+```md
+![](https://raw.githubusercontent.com/ariel-hi/pixel-sprig/f1ac3d362dde3672925d543687afa277958cd9a8/lines/cat-sea-one.svg)
+```
+
+Leave a blank line on each side. This version uses a public SVG hosted by GitHub. If you prefer to keep the image with your project, [save a local copy](#add-a-line-to-your-readme).
+
 ## Plant six sprouts in a ring
 
 In [MakeCode Arcade](https://arcade.makecode.com/), choose **Import**, then **Import URL**. Paste `https://github.com/ariel-hi/pixel-sprig` and start the simulator.
