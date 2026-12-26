@@ -36,6 +36,14 @@ export function editor(){
           </div>
           <p class="px-hint" id="px-hint" role="status"></p>
         </details>
+        <details id="px-arcade">
+          <summary>MakeCode Arcade brush</summary>
+          <p>Turn one stamp into a drawing tool. Move with the arrows, press the <strong>A</strong> button to print, then move again to see the mark. The <strong>B</strong> button clears the drawing.</p>
+          <p class="px-hint" id="px-arcade-hint" role="status"></p>
+          <button type="button" class="copy" id="px-arcade-copy" data-pixel-arcade aria-describedby="px-arcade-hint">Copy Arcade code</button>
+          <p>Start a new project in <a href="https://arcade.makecode.com/" target="_blank" rel="noopener noreferrer">MakeCode Arcade (new tab)</a>. Switch to JavaScript and replace the starter code. The link leaves your drawing here. Pasting shares the code with MakeCode.</p>
+          <details id="px-source"><summary>See the code</summary><pre tabindex="0" aria-label="MakeCode Arcade code"><code id="px-program"></code></pre></details>
+        </details>
         <p class="px-instructions">For Markdown, save <strong>pixel-divider.svg</strong> next to <strong>README.md</strong>. Paste this line between two paragraphs, with a blank line on each side.</p>
         <code id="px-markdown">${markdown}</code>
       </section>

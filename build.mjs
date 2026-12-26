@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 import {readFileSync,writeFileSync} from 'node:fs';
 import {editor} from './src/pixel-layout.mjs';
-import {stamps,divider} from './src/pixel-divider.mjs';
+import {stamps,divider,arcadeCode} from './src/pixel-divider.mjs';
 
 const read=file=>readFileSync(new URL(file,import.meta.url),'utf8').replaceAll('\r\n','\n');
 const save=(file,s)=>writeFileSync(new URL(file,import.meta.url),s);
@@ -30,18 +30,22 @@ ${read('src/pixels.css')}
 <script>
 'use strict';
 ${script}
-mount(async (text,button)=>{
+mount(async (text,button,current=()=>true)=>{
+  const arcade=button.id==='px-arcade-copy';
   const status=document.getElementById('offline-copy');
   try {
     await navigator.clipboard.writeText(text);
-    status.textContent='Markdown copied. Put the SVG beside your README.';
+    if(!current())return;
+    status.textContent=arcade?'Arcade code copied. Paste it into a new JavaScript project.':'Markdown copied. Put the SVG beside your README.';
   } catch {
+    if(!current())return;
+    if(arcade)document.getElementById('px-source').open=true;
     const range=document.createRange();
-    range.selectNodeContents(document.getElementById('px-markdown'));
+    range.selectNodeContents(document.getElementById(arcade?'px-program':'px-markdown'));
     const selection=window.getSelection();
     selection.removeAllRanges();
     selection.addRange(range);
-    status.textContent='Select the Markdown line and use the copy command on your device.';
+    status.textContent=arcade?'The program is selected. Use the copy command on your device.':'Select the Markdown line and use the copy command on your device.';
   }
   status.scrollIntoView({block:'nearest'});
 });
@@ -54,3 +58,17 @@ save('pixel-divider.svg',divider(stamps.Sprout));
 save('heart.svg',divider(stamps.Heart,'Sea',false));
 const png=file=>'data:image/png;base64,'+readFileSync(new URL(file,import.meta.url)).toString('base64');
 save('docs/index.html',read('src/three-lives.html').replace('heart-stamp.png',png('heart-stamp.png')).replace('heart-divider.png',png('heart-divider.png')));
+const sample=arcadeCode(stamps.Sprout,'Iris');
+save('main.ts',sample+'\n');
+save('garden.md',[
+  '# Stamp Garden',
+  '',
+  'I’m Ariel from CopySprig. I made a 7 × 7 sprout into a brush. Move with the arrows, press A, then move away to see where you planted it. B clears the garden.',
+  '',
+  'Can you draw a ring of six sprouts? For a second challenge, change the shape in the first seven rows and try it again.',
+  '',
+  '```typescript',
+  sample,
+  '```',
+  ''
+].join('\n'));

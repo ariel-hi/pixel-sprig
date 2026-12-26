@@ -58,6 +58,18 @@ a{color:var(--green)}
 #px-copy {color:white;background:var(--ink)}
 .px-files a:hover,#px-copy:hover {color:white;background:var(--green)}
 #px-copy[data-copied=true] {color:var(--ink);background:var(--lime)}
+#px-arcade {scroll-margin-top:16px;background:#e5faef;border:2px solid var(--ink);border-radius:14px;padding:0 12px;margin-top:10px;overflow-wrap:anywhere}
+#px-arcade summary {cursor:pointer;min-height:46px;padding:11px 0;font:600 1.1rem/1.35 var(--display)}
+#px-arcade summary:focus-visible,#px-source pre:focus-visible {outline:3px solid var(--green);outline-offset:1px}
+#px-arcade p {font-size:.95rem;line-height:1.48;margin:0 0 12px}
+#px-arcade #px-arcade-hint {font-size:.87rem;color:var(--ink)}
+#px-arcade-copy {margin-bottom:12px;background:var(--ink);color:white;white-space:normal}
+#px-arcade-copy:disabled {background:white;color:var(--muted)}
+#px-arcade-copy:hover:enabled {background:var(--green)}
+#px-arcade-copy[data-copied=true] {background:var(--lime);color:var(--ink)}
+#px-source {border-top:1px solid var(--control)}
+#px-source summary {font-size:1rem}
+#px-source pre {margin:0 0 12px;background:var(--ink);color:#fff;max-height:18rem;overflow:auto;border-radius:10px;padding:12px;font: .85rem/1.5 monospace}
 #px-games {margin-top:14px;background:var(--bg);border:2px solid var(--ink);border-radius:14px;padding:0 12px}
 #px-games summary {cursor:pointer;min-height:46px;padding:11px 0;font:600 1.1rem/1.35 var(--display)}
 #px-games summary:focus-visible,#px-scale:focus-visible {outline:3px solid var(--green);outline-offset:1px}
@@ -126,6 +138,14 @@ a{color:var(--green)}
           </div>
           <p class="px-hint" id="px-hint" role="status"></p>
         </details>
+        <details id="px-arcade">
+          <summary>MakeCode Arcade brush</summary>
+          <p>Turn one stamp into a drawing tool. Move with the arrows, press the <strong>A</strong> button to print, then move again to see the mark. The <strong>B</strong> button clears the drawing.</p>
+          <p class="px-hint" id="px-arcade-hint" role="status"></p>
+          <button type="button" class="copy" id="px-arcade-copy" data-pixel-arcade aria-describedby="px-arcade-hint">Copy Arcade code</button>
+          <p>Start a new project in <a href="https://arcade.makecode.com/" target="_blank" rel="noopener noreferrer">MakeCode Arcade (new tab)</a>. Switch to JavaScript and replace the starter code. The link leaves your drawing here. Pasting shares the code with MakeCode.</p>
+          <details id="px-source"><summary>See the code</summary><pre tabindex="0" aria-label="MakeCode Arcade code"><code id="px-program"></code></pre></details>
+        </details>
         <p class="px-instructions">For Markdown, save <strong>pixel-divider.svg</strong> next to <strong>README.md</strong>. Paste this line between two paragraphs, with a blank line on each side.</p>
         <code id="px-markdown">![](./pixel-divider.svg)</code>
       </section>
@@ -154,9 +174,40 @@ const palettes = {
   Slate: ['#748298','#97a5b9']
 };
 const markdown='![](./pixel-divider.svg)';
-function geometry(rows,ink,repeat){
+function validate(rows,ink,repeat){
   if(!Array.isArray(rows)||rows.length!==7||!Array.from(rows).every(r=>Number.isInteger(r)&&r>=0&&r<128)||
     typeof ink!=='string'||!Object.hasOwn(palettes,ink)||typeof repeat!=='boolean')throw new TypeError('Invalid pixel settings');
+}
+
+// Default MakeCode Arcade palette slots, not the SVG's exact colors.
+const arcadeSlots={Iris:10,Sea:6,Citrus:4,Slate:11};
+function arcadeCode(rows,ink){
+  validate(rows,ink,false);
+  if(!rows.some(Boolean))return '';
+  const slot=arcadeSlots[ink];
+  const pixels=rows.map(row=>Array.from({length:7},(_,i)=>row&(64>>i)?slot.toString(16):'.').join(' '));
+  return [
+    'let ink = img`',
+    ...pixels,
+    '`',
+    'let paper = image.create(160, 120)',
+    'scene.setBackgroundImage(paper)',
+    'let guide = ink.clone()',
+    'guide.replace('+slot+', 1)',
+    'let brush = sprites.create(guide, SpriteKind.Player)',
+    'controller.moveSprite(brush, 60, 60)',
+    'brush.setStayInScreen(true)',
+    'controller.A.onEvent(ControllerButtonEvent.Pressed, function () {',
+    '    paper.drawTransparentImage(ink, brush.left, brush.top)',
+    '})',
+    'controller.B.onEvent(ControllerButtonEvent.Pressed, function () {',
+    '    paper.fill(0)',
+    '})'
+  ].join('\n');
+}
+
+function geometry(rows,ink,repeat){
+  validate(rows,ink,repeat);
   const [main,accent]=palettes[ink];
   const pixels=[],details=[];
   const bar=(x,y,w=1,h=1)=>[x,y,w,h];
@@ -252,6 +303,32 @@ function mount(copyLine){
     }
   }
   games.addEventListener('toggle',updateGames);
+  const arcade=get('arcade'),program=get('program'),arcadeCopy=get('arcade-copy');
+  function updateArcade(){
+    if(!arcade.open)return;
+    const ink=panel.querySelector('input[name="px-ink"]:checked').value;
+    const code=arcadeCode(rows,ink);
+    if(program.textContent!==code)delete arcadeCopy.dataset.copied;
+    program.textContent=code;
+    arcadeCopy.disabled=!code;
+    get('source').hidden=!code;
+    get('arcade-hint').textContent=code
+      ? '7 × 7 brush · '+({Iris:'Purple',Sea:'Teal',Citrus:'Orange',Slate:'Gray'})[ink]+' in the default Arcade palette. The cursor is white.'
+      : 'Draw at least one pixel to make a brush.';
+  }
+  arcade.addEventListener('toggle',updateArcade);
+  arcadeCopy.addEventListener('click',()=>{
+    const text=program.textContent;
+    if(text)return copyLine(text,arcadeCopy,()=>program.textContent===text);
+  });
+  function openArcade(){
+    if(location.hash!=='#px-arcade')return;
+    arcade.open=true;
+    updateArcade();
+    arcade.querySelector('summary').focus({preventScroll:true});
+    arcade.scrollIntoView({block:'start',behavior:'instant'});
+  }
+  window.addEventListener('hashchange',openArcade);
   const previews=panel.querySelectorAll('.px-proof img');
   const history=[],cells=[];
   let rows=stamps.Sprout.slice(),objectUrl;
@@ -276,6 +353,7 @@ function mount(copyLine){
     const message=repeat.disabled?'Blank stamp. Draw a pixel to add it to the line.':'Transparent SVG · '+blob.size.toLocaleString('en-US')+' bytes';
     if(note.textContent!==message)note.textContent=message;
     updateGames();
+    updateArcade();
   }
   function change(next){
     if(next.every((v,i)=>v===rows[i]))return;
@@ -326,20 +404,25 @@ function mount(copyLine){
   window.addEventListener('pageshow',paint);
   paint();
   panel.hidden=false;
+  openArcade();
 }
 
-mount(async (text,button)=>{
+mount(async (text,button,current=()=>true)=>{
+  const arcade=button.id==='px-arcade-copy';
   const status=document.getElementById('offline-copy');
   try {
     await navigator.clipboard.writeText(text);
-    status.textContent='Markdown copied. Put the SVG beside your README.';
+    if(!current())return;
+    status.textContent=arcade?'Arcade code copied. Paste it into a new JavaScript project.':'Markdown copied. Put the SVG beside your README.';
   } catch {
+    if(!current())return;
+    if(arcade)document.getElementById('px-source').open=true;
     const range=document.createRange();
-    range.selectNodeContents(document.getElementById('px-markdown'));
+    range.selectNodeContents(document.getElementById(arcade?'px-program':'px-markdown'));
     const selection=window.getSelection();
     selection.removeAllRanges();
     selection.addRange(range);
-    status.textContent='Select the Markdown line and use the copy command on your device.';
+    status.textContent=arcade?'The program is selected. Use the copy command on your device.':'Select the Markdown line and use the copy command on your device.';
   }
   status.scrollIntoView({block:'nearest'});
 });

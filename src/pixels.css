@@ -45,6 +45,18 @@
 #px-copy {color:white;background:var(--ink)}
 .px-files a:hover,#px-copy:hover {color:white;background:var(--green)}
 #px-copy[data-copied=true] {color:var(--ink);background:var(--lime)}
+#px-arcade {scroll-margin-top:16px;background:#e5faef;border:2px solid var(--ink);border-radius:14px;padding:0 12px;margin-top:10px;overflow-wrap:anywhere}
+#px-arcade summary {cursor:pointer;min-height:46px;padding:11px 0;font:600 1.1rem/1.35 var(--display)}
+#px-arcade summary:focus-visible,#px-source pre:focus-visible {outline:3px solid var(--green);outline-offset:1px}
+#px-arcade p {font-size:.95rem;line-height:1.48;margin:0 0 12px}
+#px-arcade #px-arcade-hint {font-size:.87rem;color:var(--ink)}
+#px-arcade-copy {margin-bottom:12px;background:var(--ink);color:white;white-space:normal}
+#px-arcade-copy:disabled {background:white;color:var(--muted)}
+#px-arcade-copy:hover:enabled {background:var(--green)}
+#px-arcade-copy[data-copied=true] {background:var(--lime);color:var(--ink)}
+#px-source {border-top:1px solid var(--control)}
+#px-source summary {font-size:1rem}
+#px-source pre {margin:0 0 12px;background:var(--ink);color:#fff;max-height:18rem;overflow:auto;border-radius:10px;padding:12px;font: .85rem/1.5 monospace}
 #px-games {margin-top:14px;background:var(--bg);border:2px solid var(--ink);border-radius:14px;padding:0 12px}
 #px-games summary {cursor:pointer;min-height:46px;padding:11px 0;font:600 1.1rem/1.35 var(--display)}
 #px-games summary:focus-visible,#px-scale:focus-visible {outline:3px solid var(--green);outline-offset:1px}

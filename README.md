@@ -10,6 +10,18 @@ I’m Ariel from CopySprig. The same seven-by-seven grid can give you a row of p
 
 ![Two Pixel Sprig editor views show the same seven-by-seven grid size. One divider repeats a purple sprout three times. The other centers one teal heart.](./pixel-sprig.jpg)
 
+## Plant six sprouts in a ring
+
+Move the white sprout with the arrows in MakeCode Arcade. Press **A**, then move again to reveal a purple sprout. Can you close a ring of six without overlapping any leaves? Press **B** to clear the garden.
+
+[Read the 22-line starter](./garden.md) · [Draw a different brush](https://ariel-hi.github.io/pixel-sprig/editor.html#px-arcade)
+
+1. In Pixel Sprig, choose **Cat** or draw a new shape. Open **MakeCode Arcade brush** and use **Copy Arcade code**.
+2. Create a new project at [MakeCode Arcade](https://arcade.makecode.com/). Choose **JavaScript** and replace the starter text with your copy.
+3. Move and stamp again. The tiny drawing inside the first pair of backticks controls both the colored mark and the white cursor. Dots leave the pixels beneath them visible.
+
+Pixel Sprig generates the program locally. MakeCode receives it when you paste it there. It uses one color from the default Arcade palette, independent of PNG scale and Repeat.
+
 ## Add a line to your README
 
 1. Pick a starting shape or a blank grid. Click squares to flip them. With a keyboard, use the arrow keys and Space. Undo restores the previous drawing.

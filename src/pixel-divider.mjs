@@ -13,9 +13,40 @@ export const palettes = {
   Slate: ['#748298','#97a5b9']
 };
 export const markdown='![](./pixel-divider.svg)';
-function geometry(rows,ink,repeat){
+function validate(rows,ink,repeat){
   if(!Array.isArray(rows)||rows.length!==7||!Array.from(rows).every(r=>Number.isInteger(r)&&r>=0&&r<128)||
     typeof ink!=='string'||!Object.hasOwn(palettes,ink)||typeof repeat!=='boolean')throw new TypeError('Invalid pixel settings');
+}
+
+// Default MakeCode Arcade palette slots, not the SVG's exact colors.
+const arcadeSlots={Iris:10,Sea:6,Citrus:4,Slate:11};
+export function arcadeCode(rows,ink){
+  validate(rows,ink,false);
+  if(!rows.some(Boolean))return '';
+  const slot=arcadeSlots[ink];
+  const pixels=rows.map(row=>Array.from({length:7},(_,i)=>row&(64>>i)?slot.toString(16):'.').join(' '));
+  return [
+    'let ink = img`',
+    ...pixels,
+    '`',
+    'let paper = image.create(160, 120)',
+    'scene.setBackgroundImage(paper)',
+    'let guide = ink.clone()',
+    'guide.replace('+slot+', 1)',
+    'let brush = sprites.create(guide, SpriteKind.Player)',
+    'controller.moveSprite(brush, 60, 60)',
+    'brush.setStayInScreen(true)',
+    'controller.A.onEvent(ControllerButtonEvent.Pressed, function () {',
+    '    paper.drawTransparentImage(ink, brush.left, brush.top)',
+    '})',
+    'controller.B.onEvent(ControllerButtonEvent.Pressed, function () {',
+    '    paper.fill(0)',
+    '})'
+  ].join('\n');
+}
+
+function geometry(rows,ink,repeat){
+  validate(rows,ink,repeat);
   const [main,accent]=palettes[ink];
   const pixels=[],details=[];
   const bar=(x,y,w=1,h=1)=>[x,y,w,h];

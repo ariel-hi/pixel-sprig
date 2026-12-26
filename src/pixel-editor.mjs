@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-import {stamps,palettes,markdown,divider,gameAssets} from './pixel-divider.mjs';
+import {stamps,palettes,markdown,divider,gameAssets,arcadeCode} from './pixel-divider.mjs';
 
 export function mount(copyLine){
   const get=id=>document.getElementById('px-'+id);
@@ -27,6 +27,32 @@ export function mount(copyLine){
     }
   }
   games.addEventListener('toggle',updateGames);
+  const arcade=get('arcade'),program=get('program'),arcadeCopy=get('arcade-copy');
+  function updateArcade(){
+    if(!arcade.open)return;
+    const ink=panel.querySelector('input[name="px-ink"]:checked').value;
+    const code=arcadeCode(rows,ink);
+    if(program.textContent!==code)delete arcadeCopy.dataset.copied;
+    program.textContent=code;
+    arcadeCopy.disabled=!code;
+    get('source').hidden=!code;
+    get('arcade-hint').textContent=code
+      ? '7 × 7 brush · '+({Iris:'Purple',Sea:'Teal',Citrus:'Orange',Slate:'Gray'})[ink]+' in the default Arcade palette. The cursor is white.'
+      : 'Draw at least one pixel to make a brush.';
+  }
+  arcade.addEventListener('toggle',updateArcade);
+  arcadeCopy.addEventListener('click',()=>{
+    const text=program.textContent;
+    if(text)return copyLine(text,arcadeCopy,()=>program.textContent===text);
+  });
+  function openArcade(){
+    if(location.hash!=='#px-arcade')return;
+    arcade.open=true;
+    updateArcade();
+    arcade.querySelector('summary').focus({preventScroll:true});
+    arcade.scrollIntoView({block:'start',behavior:'instant'});
+  }
+  window.addEventListener('hashchange',openArcade);
   const previews=panel.querySelectorAll('.px-proof img');
   const history=[],cells=[];
   let rows=stamps.Sprout.slice(),objectUrl;
@@ -51,6 +77,7 @@ export function mount(copyLine){
     const message=repeat.disabled?'Blank stamp. Draw a pixel to add it to the line.':'Transparent SVG · '+blob.size.toLocaleString('en-US')+' bytes';
     if(note.textContent!==message)note.textContent=message;
     updateGames();
+    updateArcade();
   }
   function change(next){
     if(next.every((v,i)=>v===rows[i]))return;
@@ -101,4 +128,5 @@ export function mount(copyLine){
   window.addEventListener('pageshow',paint);
   paint();
   panel.hidden=false;
+  openArcade();
 }

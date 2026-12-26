@@ -1,0 +1,16 @@
+{
+  "name": "Stamp Garden",
+  "description": "A seven-by-seven stamp brush for MakeCode Arcade.",
+  "dependencies": {
+    "device": "*"
+  },
+  "files": [
+    "main.ts",
+    "garden.md"
+  ],
+  "preferredEditor": "tsprj",
+  "supportedTargets": [
+    "arcade"
+  ],
+  "license": "0BSD"
+}
