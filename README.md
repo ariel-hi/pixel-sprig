@@ -109,6 +109,18 @@ node build.mjs
 node --test tests/*.test.mjs
 ```
 
-The source for the drawing grid and PNG and SVG exports is shared with [CopySprig](https://copysprig.com/pixel-divider/). This offline edition uses system fonts and has no analytics. Source and sample designs are available under [0BSD](LICENSE). Credit is optional.
+## Compare the offline and web exports
+
+I used the same heart for the life counter and the pause menu. To reproduce both, open [the heart on CopySprig](https://copysprig.com/pixel-divider/#line=heart-iris-three) and choose **Heart**, **Iris** and **Repeat** in the [offline editor](./pixel-sprig.html). At **4×** you should get a [28 × 28 stamp](./heart-stamp.png) and a [564 × 44 divider](./heart-divider.png) in each editor. The [matching SVG](./lines/heart-iris-three.svg) stays the same at every PNG scale.
+
+To check the files without installing packages, run this from the project directory with Node.js 22 or newer.
+
+```sh
+node tests/exports.test.mjs --live
+```
+
+The check compares the export code in both standalone files with the module the live page loads. It reads the remote code as text. For the heart, it compares the SVG text and every color and transparency value in both sample PNGs. Different browsers can compress identical pixels differently. Leave off `--live` to check just the local files without a network connection.
+
+The offline edition uses system fonts and has no analytics. Source and sample designs are available under [0BSD](LICENSE). Credit is optional.
 
 Maintained by Ariel from CopySprig.
